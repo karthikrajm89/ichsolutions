@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Phone, MapPin, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, Loader2, CheckCircle2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -40,37 +40,67 @@ const SERVICES = [
   {
     n: "01",
     title: "Employment verification",
-    desc: "Role, tenure and reason-for-leaving confirmed with former employers.",
+    desc: "Confirmed directly with the employer's HR or payroll team — no guesswork, no assumptions.",
+    verifies: [
+      "Designation and role actually held",
+      "Employment dates and tenure",
+      "Reason for leaving and rehire eligibility",
+    ],
     tone: "primary" as const,
   },
   {
     n: "02",
     title: "Education verification",
-    desc: "Degrees, diplomas and certifications validated against issuing institutions.",
+    desc: "Credentials validated at the source — with the university, board or issuing body itself.",
+    verifies: [
+      "Degree, diploma or certification earned",
+      "Institution, roll number and year of passing",
+      "Authenticity of marksheets and certificates",
+    ],
     tone: "primary" as const,
   },
   {
     n: "03",
     title: "Reference checks",
-    desc: "Structured interviews with professional and personal references.",
+    desc: "Structured, consistent interviews — not a casual phone call with a friendly name.",
+    verifies: [
+      "Reporting relationship and direct interaction",
+      "Performance, strengths and work ethic",
+      "Reference identity and independence",
+    ],
     tone: "primary" as const,
   },
   {
     n: "04",
     title: "Identity verification",
-    desc: "Government ID cross-checked for authenticity and consistency.",
+    desc: "Government ID checked for authenticity, then cross-matched across every document in the file.",
+    verifies: [
+      "Government ID authenticity (Aadhaar, PAN, passport)",
+      "Name and date-of-birth consistency across documents",
+      "Signs of tampering, forgery or identity mismatch",
+    ],
     tone: "primary" as const,
   },
   {
     n: "05",
     title: "Address verification",
-    desc: "Residential and correspondence addresses confirmed digitally.",
+    desc: "Residential and correspondence addresses confirmed through digital records — fully remote, no doorstep visits.",
+    verifies: [
+      "Current residential address",
+      "Permanents address on official records",
+      "Consistency with documents provided",
+    ],
     tone: "primary" as const,
   },
   {
     n: "06",
     title: "Criminal record",
-    desc: "Court and record checks conducted with full consent and care.",
+    desc: "Searched through official court and record databases — with written consent, handled with care.",
+    verifies: [
+      "Litigation history in court records",
+      "Judgments and pending cases, if any",
+      "Clear or adverse findings, clearly marked",
+    ],
     tone: "accent" as const,
   },
 ];
