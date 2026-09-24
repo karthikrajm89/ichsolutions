@@ -1,24 +1,539 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Mail, Phone, MapPin, Loader2, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "ICH Solutions — Background Verification, Done Right, Remotely" },
+      {
+        name: "description",
+        content:
+          "Specialist, fully remote background verification for HR teams across India — employment, education, reference, identity, address and criminal record checks, delivered from Chennai.",
+      },
+      {
+        property: "og:title",
+        content: "ICH Solutions — Background Verification, Done Right, Remotely",
+      },
+      {
+        property: "og:description",
+        content:
+          "Six digital checks, one clear report. A solo BGV specialist practice in Chennai serving HR teams and hiring managers across India.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: IndexPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const NAV_LINKS = [
+  { label: "Services", href: "#services" },
+  { label: "Why us", href: "#why" },
+  { label: "Process", href: "#process" },
+  { label: "Compliance", href: "#compliance" },
+];
+
+const SERVICES = [
+  {
+    n: "01",
+    title: "Employment verification",
+    desc: "Role, tenure and reason-for-leaving confirmed with former employers.",
+    tone: "primary" as const,
+  },
+  {
+    n: "02",
+    title: "Education verification",
+    desc: "Degrees, diplomas and certifications validated against issuing institutions.",
+    tone: "primary" as const,
+  },
+  {
+    n: "03",
+    title: "Reference checks",
+    desc: "Structured interviews with professional and personal references.",
+    tone: "primary" as const,
+  },
+  {
+    n: "04",
+    title: "Identity verification",
+    desc: "Government ID cross-checked for authenticity and consistency.",
+    tone: "primary" as const,
+  },
+  {
+    n: "05",
+    title: "Address verification",
+    desc: "Residential and correspondence addresses confirmed digitally.",
+    tone: "primary" as const,
+  },
+  {
+    n: "06",
+    title: "Criminal record",
+    desc: "Court and record checks conducted with full consent and care.",
+    tone: "accent" as const,
+  },
+];
+
+const PROCESS_STEPS = [
+  {
+    n: "01",
+    title: "Brief & consent",
+    desc: "We scope the checks and collect candidate consent.",
+  },
+  {
+    n: "02",
+    title: "Digital verification",
+    desc: "Sources are contacted and records cross-checked online.",
+  },
+  {
+    n: "03",
+    title: "Review & flag",
+    desc: "Findings are reviewed, discrepancies flagged clearly.",
+  },
+  {
+    n: "04",
+    title: "Signed report",
+    desc: "A clean, decision-ready report delivered to you.",
+  },
+];
+
+const SERVICE_OPTIONS = [
+  "Employment verification",
+  "Education verification",
+  "Reference checks",
+  "Identity verification",
+  "Address verification",
+  "Criminal record check",
+];
+
+function IndexPage() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="relative min-h-screen overflow-hidden bg-background font-body text-foreground">
+      {/* ambient light */}
+      <div className="ambient-glow pointer-events-none absolute inset-0" />
+      <div className="pointer-events-none absolute -left-40 top-24 size-[520px] rounded-full bg-primary/20 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 size-[520px] rounded-full bg-accent/20 blur-[120px]" />
+
+      <SiteNav />
+
+      <main className="relative z-10">
+        <Hero />
+        <Services />
+        <WhySpecialist />
+        <Process />
+        <Compliance />
+        <Enquiry />
+      </main>
+
+      <SiteFooter />
     </div>
+  );
+}
+
+function SiteNav() {
+  return (
+    <header className="relative z-10 mx-auto max-w-7xl px-6 pt-6">
+      <nav className="glass flex items-center justify-between rounded-2xl px-5 py-3">
+        <a href="/" className="flex items-center gap-2">
+          <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent font-display text-lg font-bold text-primary-foreground">
+            I
+          </span>
+          <span className="font-display text-lg font-semibold tracking-tight">ICH Solutions</span>
+        </a>
+        <div className="hidden items-center gap-8 text-sm text-foreground/70 md:flex">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} className="transition-colors hover:text-foreground" href={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </div>
+        <a
+          href="#enquiry"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-foreground"
+        >
+          Start an enquiry
+        </a>
+      </nav>
+    </header>
+  );
+}
+
+function Hero() {
+  const checks = [
+    { label: "Employment history", status: "Verified", tone: "text-primary" },
+    { label: "Education credentials", status: "Verified", tone: "text-primary" },
+    { label: "Criminal record", status: "Reviewing", tone: "text-accent" },
+    { label: "Identity & address", status: "Queued", tone: "text-foreground/40" },
+  ];
+
+  return (
+    <section className="relative z-10 mx-auto max-w-7xl px-6 pb-10 pt-16">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/5 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-primary">
+            <span className="size-1.5 rounded-full bg-primary" /> Remote · Digital BGV
+          </span>
+          <h1 className="mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight md:text-6xl">
+            Background checks that move at the speed of{" "}
+            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              hiring
+            </span>
+            .
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-foreground/65">
+            ICH Solutions is a specialist background verification practice in Chennai. Six digital
+            checks, delivered end-to-end online — no office visits, no paper trails.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="#enquiry"
+              className="rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-display font-semibold text-primary-foreground"
+            >
+              Request a quote
+            </a>
+            <a
+              href="#services"
+              className="rounded-xl border border-foreground/15 bg-foreground/5 px-6 py-3 font-display font-semibold text-foreground/90"
+            >
+              Explore services
+            </a>
+          </div>
+          <div className="mt-10 flex flex-wrap gap-8">
+            <div>
+              <div className="font-display text-3xl font-bold text-primary">5.6 yrs</div>
+              <div className="text-sm text-foreground/50">BGV training</div>
+            </div>
+            <div>
+              <div className="font-display text-3xl font-bold text-primary">6</div>
+              <div className="text-sm text-foreground/50">check types</div>
+            </div>
+            <div>
+              <div className="font-display text-3xl font-bold text-primary">100%</div>
+              <div className="text-sm text-foreground/50">digital delivery</div>
+            </div>
+          </div>
+        </div>
+
+        {/* kinetic glass panel */}
+        <div className="relative">
+          <div className="glass absolute -right-6 -top-6 hidden h-full w-full rotate-6 rounded-3xl md:block" />
+          <div className="glass relative rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-[0.18em] text-foreground/50">
+                Verification status
+              </span>
+              <span className="rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
+                In progress
+              </span>
+            </div>
+            <div className="mt-5 space-y-3">
+              {checks.map((c) => (
+                <div
+                  key={c.label}
+                  className="flex items-center justify-between rounded-xl bg-foreground/5 px-4 py-3"
+                >
+                  <span className="text-sm text-foreground/80">{c.label}</span>
+                  <span className={`text-xs font-semibold ${c.tone}`}>{c.status}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-foreground/10">
+              <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-primary to-accent" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Services() {
+  return (
+    <section id="services" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <div className="mb-10 flex items-end justify-between">
+        <div>
+          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
+            Six checks. One digital workflow.
+          </h2>
+          <p className="mt-2 text-foreground/55">
+            Every verification runs remotely, from brief to signed report.
+          </p>
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {SERVICES.map((s) => (
+          <div key={s.n} className="glass rounded-2xl p-6">
+            <div
+              className={`grid size-11 place-items-center rounded-xl font-display text-lg font-bold ${
+                s.tone === "primary" ? "bg-primary/15 text-primary" : "bg-accent/15 text-accent"
+              }`}
+            >
+              {s.n}
+            </div>
+            <h3 className="mt-4 font-display text-lg font-semibold">{s.title}</h3>
+            <p className="mt-2 text-sm text-foreground/55">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function WhySpecialist() {
+  return (
+    <section id="why" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <div className="grid items-center gap-10 lg:grid-cols-2">
+        <div className="glass rounded-3xl p-8">
+          <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+            Why a specialist
+          </span>
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight md:text-4xl">
+            5.6 years of dedicated BGV training.
+          </h2>
+          <p className="mt-4 text-foreground/60">
+            This isn't a side service. ICH Solutions is a solo practice built entirely on background
+            verification — the depth, the sources, and the judgment come from years of focused
+            training, not a generalist checklist.
+          </p>
+          <ul className="mt-6 space-y-3 text-sm text-foreground/70">
+            <li className="flex gap-3">
+              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
+              Single-point accountability for every report
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
+              Consent-first, privacy-aware methodology
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
+              Direct specialist access, no hand-offs
+            </li>
+          </ul>
+        </div>
+        <div className="space-y-4">
+          <div className="glass rounded-2xl p-6">
+            <div className="font-display text-4xl font-bold text-primary">5.6</div>
+            <div className="mt-1 text-sm text-foreground/55">years of BGV training expertise</div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="glass rounded-2xl p-6">
+              <div className="font-display text-3xl font-bold text-accent">100%</div>
+              <div className="mt-1 text-sm text-foreground/55">remote &amp; digital</div>
+            </div>
+            <div className="glass rounded-2xl p-6">
+              <div className="font-display text-3xl font-bold text-accent">Chennai</div>
+              <div className="mt-1 text-sm text-foreground/55">based, nationwide reach</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Process() {
+  return (
+    <section id="process" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">How it works</h2>
+      <div className="mt-10 grid gap-4 md:grid-cols-4">
+        {PROCESS_STEPS.map((step) => (
+          <div key={step.n} className="glass rounded-2xl p-6">
+            <div className="font-display text-sm font-semibold text-primary">Step {step.n}</div>
+            <h3 className="mt-3 font-display text-lg font-semibold">{step.title}</h3>
+            <p className="mt-2 text-sm text-foreground/55">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Compliance() {
+  return (
+    <section id="compliance" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <div className="glass rounded-3xl p-8 md:p-10">
+        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <span className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+              Compliance &amp; credentials
+            </span>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight md:text-3xl">
+              Built on consent, privacy and traceability.
+            </h2>
+            <p className="mt-3 max-w-2xl text-foreground/60">
+              Every check is conducted with explicit candidate consent, follows data-protection best
+              practice, and produces a fully documented, auditable trail. ICH Solutions is registered
+              in India — MSME/Udyam and GST registered, based in Chennai, Tamil Nadu.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 md:flex-col">
+            <span className="rounded-full border border-foreground/15 bg-foreground/5 px-4 py-2 text-sm text-foreground/75">
+              Consent-first
+            </span>
+            <span className="rounded-full border border-foreground/15 bg-foreground/5 px-4 py-2 text-sm text-foreground/75">
+              Data-protection aware
+            </span>
+            <span className="rounded-full border border-foreground/15 bg-foreground/5 px-4 py-2 text-sm text-foreground/75">
+              Auditable trail
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Enquiry() {
+  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    company: "",
+    email: "",
+    service: SERVICE_OPTIONS[0],
+    message: "",
+  });
+
+  function update(field: keyof typeof form, value: string) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.name.trim() || !form.email.trim()) {
+      toast.error("Please add your name and work email.");
+      return;
+    }
+    setSubmitting(true);
+    const { error } = await supabase.from("enquiries").insert({
+      name: form.name.trim(),
+      company: form.company.trim() || null,
+      email: form.email.trim(),
+      service: form.service,
+      message: form.message.trim() || null,
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error("Couldn't send your enquiry. Please try again.");
+      return;
+    }
+    setSent(true);
+    toast.success("Enquiry sent — expect a reply within one business day.");
+  }
+
+  return (
+    <section id="enquiry" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <div className="glass rounded-3xl p-8 md:p-12">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
+              Start your enquiry.
+            </h2>
+            <p className="mt-4 text-foreground/60">
+              Tell us who you're verifying and which checks you need. We'll respond with a scoped
+              quote within one business day.
+            </p>
+            <div className="mt-8 space-y-4 text-sm">
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
+                  <Mail className="size-4" />
+                </span>
+                <span className="text-foreground/75">hello@ichsolutions.in</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
+                  <Phone className="size-4" />
+                </span>
+                <span className="text-foreground/75">+91 90000 00000</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
+                  <MapPin className="size-4" />
+                </span>
+                <span className="text-foreground/75">Chennai, Tamil Nadu, India</span>
+              </div>
+            </div>
+          </div>
+
+          {sent ? (
+            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-foreground/15 bg-foreground/5 p-8 text-center">
+              <CheckCircle2 className="size-10 text-primary" />
+              <h3 className="font-display text-xl font-semibold">Enquiry received</h3>
+              <p className="max-w-sm text-sm text-foreground/60">
+                Thank you — your enquiry is in. You'll get a personal reply with scope, timeline and
+                pricing within one business day.
+              </p>
+            </div>
+          ) : (
+            <form className="space-y-4" onSubmit={handleSubmit}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <input
+                  className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
+                  placeholder="Your name"
+                  value={form.name}
+                  onChange={(e) => update("name", e.target.value)}
+                  required
+                />
+                <input
+                  className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
+                  placeholder="Company"
+                  value={form.company}
+                  onChange={(e) => update("company", e.target.value)}
+                />
+              </div>
+              <input
+                type="email"
+                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
+                placeholder="Work email"
+                value={form.email}
+                onChange={(e) => update("email", e.target.value)}
+                required
+              />
+              <select
+                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground/70 outline-none focus:border-primary"
+                value={form.service}
+                onChange={(e) => update("service", e.target.value)}
+              >
+                {SERVICE_OPTIONS.map((opt) => (
+                  <option key={opt} className="text-popover-foreground" value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                rows={3}
+                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
+                placeholder="What do you need verified?"
+                value={form.message}
+                onChange={(e) => update("message", e.target.value)}
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-3 font-display font-semibold text-primary-foreground disabled:opacity-60"
+              >
+                {submitting && <Loader2 className="size-4 animate-spin" />}
+                {submitting ? "Sending…" : "Send enquiry"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="relative z-10 mx-auto max-w-7xl px-6 py-10 text-sm text-foreground/40">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <span className="font-display font-semibold text-foreground/70">ICH Solutions</span>
+        <span>
+          © {new Date().getFullYear()} ICH Solutions · Chennai, India · All verifications conducted
+          with consent.
+        </span>
+      </div>
+    </footer>
   );
 }
