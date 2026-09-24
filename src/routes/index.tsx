@@ -320,26 +320,38 @@ function Services() {
           return (
             <div
               key={s.n}
-              className="glass group relative flex flex-col overflow-hidden rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+              className={`glass group relative flex flex-col overflow-hidden rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
+                isPrimary ? "ring-1 ring-primary/25" : "ring-1 ring-accent/40"
+              }`}
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute -right-1 -top-5 select-none font-display text-[5.5rem] font-bold leading-none text-foreground/5"
+                className={`pointer-events-none absolute inset-x-0 top-0 h-px ${
+                  isPrimary
+                    ? "bg-gradient-to-r from-transparent via-primary to-transparent"
+                    : "bg-gradient-to-r from-transparent via-accent to-transparent"
+                }`}
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-1 -top-5 hidden select-none font-display text-[5.5rem] font-bold leading-none text-foreground/5 sm:block"
               >
                 {s.n}
               </span>
-              <div
-                className={`relative grid size-12 place-items-center rounded-xl transition-colors ${
-                  isPrimary
-                    ? "bg-primary/15 text-primary group-hover:bg-primary/25"
-                    : "bg-accent/15 text-accent group-hover:bg-accent/25"
-                }`}
-              >
-                <s.icon className="size-6" />
+              <div className="relative flex items-center gap-3">
+                <div
+                  className={`grid size-10 shrink-0 place-items-center rounded-xl transition-colors sm:size-12 ${
+                    isPrimary
+                      ? "bg-primary/15 text-primary group-hover:bg-primary/25"
+                      : "bg-accent/25 text-accent group-hover:bg-accent/40"
+                  }`}
+                >
+                  <s.icon className="size-5 sm:size-6" />
+                </div>
+                <h3 className="font-display text-lg font-semibold sm:text-xl">{s.title}</h3>
               </div>
-              <h3 className="relative mt-4 font-display text-xl font-semibold">{s.title}</h3>
-              <p className="relative mt-2 text-sm text-foreground/55">{s.desc}</p>
-              <div className="relative mt-4 border-t border-foreground/10 pt-4">
+              <p className="relative mt-2.5 hidden text-sm text-foreground/55 sm:block">{s.desc}</p>
+              <div className="relative mt-4 border-t border-foreground/10 pt-3 sm:pt-4">
                 <div
                   className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
                     isPrimary ? "text-primary" : "text-accent"
@@ -347,7 +359,7 @@ function Services() {
                 >
                   What it verifies
                 </div>
-                <ul className="mt-2.5 space-y-1.5">
+                <ul className="mt-2 space-y-1 sm:mt-2.5 sm:space-y-1.5">
                   {s.verifies.map((v) => (
                     <li key={v} className="flex gap-2 text-sm text-foreground/70">
                       <Check
