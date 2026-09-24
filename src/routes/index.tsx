@@ -201,16 +201,16 @@ function Hero() {
           </div>
           <div className="mt-10 flex flex-wrap gap-8">
             <div>
-              <div className="font-display text-3xl font-bold text-primary">5.6 yrs</div>
-              <div className="text-sm text-foreground/50">BGV training</div>
+              <div className="font-display text-3xl font-bold text-primary">100%</div>
+              <div className="text-sm text-foreground/50">compliance</div>
             </div>
             <div>
               <div className="font-display text-3xl font-bold text-primary">6</div>
               <div className="text-sm text-foreground/50">check types</div>
             </div>
             <div>
-              <div className="font-display text-3xl font-bold text-primary">100%</div>
-              <div className="text-sm text-foreground/50">digital delivery</div>
+              <div className="font-display text-3xl font-bold text-primary">Remote</div>
+              <div className="text-sm text-foreground/50">fast digital delivery</div>
             </div>
           </div>
         </div>
@@ -289,12 +289,13 @@ function WhySpecialist() {
             Why a specialist
           </span>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-tight md:text-4xl">
-            5.6 years of dedicated BGV training.
+            Deep BGV expertise. Built for 100% compliance.
           </h2>
           <p className="mt-4 text-foreground/60">
-            This isn't a side service. ICH Solutions is a solo practice built entirely on background
-            verification — the depth, the sources, and the judgment come from years of focused
-            training, not a generalist checklist.
+            This isn't a side service. ICH Solutions is a specialist practice built entirely on
+            background verification — shaped by hands-on experience training verification teams.
+            Every check is compliant, quality-reviewed, delivered fast, and handled with the trust
+            and reliability your hiring decisions deserve.
           </p>
           <ul className="mt-6 space-y-3 text-sm text-foreground/70">
             <li className="flex gap-3">
@@ -313,8 +314,19 @@ function WhySpecialist() {
         </div>
         <div className="space-y-4">
           <div className="glass rounded-2xl p-6">
-            <div className="font-display text-4xl font-bold text-primary">5.6</div>
-            <div className="mt-1 text-sm text-foreground/55">years of BGV training expertise</div>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {[
+                ["Compliance", "100%"],
+                ["Quality", "Zero-gap"],
+                ["Speed", "Fast TAT"],
+                ["Trust", "Consent-first"],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <div className="font-display text-xl font-bold text-primary">{v}</div>
+                  <div className="mt-1 text-xs uppercase tracking-wider text-foreground/55">{k}</div>
+                </div>
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="glass rounded-2xl p-6">
