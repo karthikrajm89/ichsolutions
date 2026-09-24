@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Phone, MapPin, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, Loader2, CheckCircle2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -40,37 +40,67 @@ const SERVICES = [
   {
     n: "01",
     title: "Employment verification",
-    desc: "Role, tenure and reason-for-leaving confirmed with former employers.",
+    desc: "Confirmed directly with the employer's HR or payroll team — no guesswork, no assumptions.",
+    verifies: [
+      "Designation and role actually held",
+      "Employment dates and tenure",
+      "Reason for leaving and rehire eligibility",
+    ],
     tone: "primary" as const,
   },
   {
     n: "02",
     title: "Education verification",
-    desc: "Degrees, diplomas and certifications validated against issuing institutions.",
+    desc: "Credentials validated at the source — with the university, board or issuing body itself.",
+    verifies: [
+      "Degree, diploma or certification earned",
+      "Institution, roll number and year of passing",
+      "Authenticity of marksheets and certificates",
+    ],
     tone: "primary" as const,
   },
   {
     n: "03",
     title: "Reference checks",
-    desc: "Structured interviews with professional and personal references.",
+    desc: "Structured, consistent interviews — not a casual phone call with a friendly name.",
+    verifies: [
+      "Reporting relationship and direct interaction",
+      "Performance, strengths and work ethic",
+      "Reference identity and independence",
+    ],
     tone: "primary" as const,
   },
   {
     n: "04",
     title: "Identity verification",
-    desc: "Government ID cross-checked for authenticity and consistency.",
+    desc: "Government ID checked for authenticity, then cross-matched across every document in the file.",
+    verifies: [
+      "Government ID authenticity (Aadhaar, PAN, passport)",
+      "Name and date-of-birth consistency across documents",
+      "Signs of tampering, forgery or identity mismatch",
+    ],
     tone: "primary" as const,
   },
   {
     n: "05",
     title: "Address verification",
-    desc: "Residential and correspondence addresses confirmed digitally.",
+    desc: "Residential and correspondence addresses confirmed through digital records — fully remote, no doorstep visits.",
+    verifies: [
+      "Current residential address",
+      "Permanent address on official records",
+      "Consistency with documents provided",
+    ],
     tone: "primary" as const,
   },
   {
     n: "06",
     title: "Criminal record",
-    desc: "Court and record checks conducted with full consent and care.",
+    desc: "Searched through official court and record databases — with written consent, handled with care.",
+    verifies: [
+      "Litigation history in court records",
+      "Judgments and pending cases, if any",
+      "Clear or adverse findings, clearly marked",
+    ],
     tone: "accent" as const,
   },
 ];
@@ -263,16 +293,34 @@ function Services() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SERVICES.map((s) => (
-          <div key={s.n} className="glass rounded-2xl p-6">
-            <div
-              className={`grid size-11 place-items-center rounded-xl font-display text-lg font-bold ${
-                s.tone === "primary" ? "bg-primary/15 text-primary" : "bg-accent/15 text-accent"
-              }`}
-            >
-              {s.n}
+          <div key={s.n} className="glass flex flex-col rounded-2xl p-6">
+            <div className="flex items-center justify-between">
+              <div
+                className={`grid size-11 place-items-center rounded-xl font-display text-lg font-bold ${
+                  s.tone === "primary" ? "bg-primary/15 text-primary" : "bg-accent/15 text-accent"
+                }`}
+              >
+                {s.n}
+              </div>
+              <span className="rounded-full border border-foreground/15 bg-foreground/5 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-foreground/50">
+                Remote
+              </span>
             </div>
-            <h3 className="mt-4 font-display text-lg font-semibold">{s.title}</h3>
+            <h3 className="mt-4 font-display text-xl font-semibold">{s.title}</h3>
             <p className="mt-2 text-sm text-foreground/55">{s.desc}</p>
+            <div className="mt-4 border-t border-foreground/10 pt-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                What it verifies
+              </div>
+              <ul className="mt-2.5 space-y-1.5">
+                {s.verifies.map((v) => (
+                  <li key={v} className="flex gap-2 text-sm text-foreground/70">
+                    <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                    {v}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         ))}
       </div>
@@ -313,20 +361,39 @@ function WhySpecialist() {
           </ul>
         </div>
         <div className="space-y-4">
-          <div className="glass rounded-2xl p-6">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {[
-                ["Compliance", "100%"],
-                ["Quality", "Zero-gap"],
-                ["Speed", "Fast TAT"],
-                ["Trust", "Consent-first"],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <div className="font-display text-xl font-bold text-primary">{v}</div>
-                  <div className="mt-1 text-xs uppercase tracking-wider text-foreground/55">{k}</div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                k: "Compliance",
+                v: "100%",
+                desc: "Written consent, documented sourcing and an auditable trail on every check — nothing runs off-record.",
+              },
+              {
+                k: "Quality",
+                v: "Zero-gap",
+                desc: "Every finding is cross-checked against source records; discrepancies are flagged, never smoothed over.",
+              },
+              {
+                k: "Speed",
+                v: "Fast TAT",
+                desc: "Fully digital workflow — checks start the day you brief us, with no field visits slowing anything down.",
+              },
+              {
+                k: "Trust",
+                v: "Consent-first",
+                desc: "Candidates know exactly what's being verified before we contact a single source.",
+              },
+            ].map(({ k, v, desc }) => (
+              <div key={k} className="glass rounded-2xl p-5">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-xl font-bold text-primary">{v}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-foreground/55">
+                    {k}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/60">{desc}</p>
+              </div>
+            ))}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="glass rounded-2xl p-6">
