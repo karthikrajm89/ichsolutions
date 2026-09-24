@@ -315,37 +315,52 @@ function Services() {
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SERVICES.map((s) => (
-          <div key={s.n} className="glass flex flex-col rounded-2xl p-6">
-            <div className="flex items-center justify-between">
-              <div
-                className={`grid size-11 place-items-center rounded-xl font-display text-lg font-bold ${
-                  s.tone === "primary" ? "bg-primary/15 text-primary" : "bg-accent/15 text-accent"
-                }`}
+        {SERVICES.map((s) => {
+          const isPrimary = s.tone === "primary";
+          return (
+            <div
+              key={s.n}
+              className="glass group relative flex flex-col overflow-hidden rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-1 -top-5 select-none font-display text-[5.5rem] font-bold leading-none text-foreground/5"
               >
                 {s.n}
-              </div>
-              <span className="rounded-full border border-foreground/15 bg-foreground/5 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-foreground/50">
-                Remote
               </span>
-            </div>
-            <h3 className="mt-4 font-display text-xl font-semibold">{s.title}</h3>
-            <p className="mt-2 text-sm text-foreground/55">{s.desc}</p>
-            <div className="mt-4 border-t border-foreground/10 pt-4">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                What it verifies
+              <div
+                className={`relative grid size-12 place-items-center rounded-xl transition-colors ${
+                  isPrimary
+                    ? "bg-primary/15 text-primary group-hover:bg-primary/25"
+                    : "bg-accent/15 text-accent group-hover:bg-accent/25"
+                }`}
+              >
+                <s.icon className="size-6" />
               </div>
-              <ul className="mt-2.5 space-y-1.5">
-                {s.verifies.map((v) => (
-                  <li key={v} className="flex gap-2 text-sm text-foreground/70">
-                    <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                    {v}
-                  </li>
-                ))}
-              </ul>
+              <h3 className="relative mt-4 font-display text-xl font-semibold">{s.title}</h3>
+              <p className="relative mt-2 text-sm text-foreground/55">{s.desc}</p>
+              <div className="relative mt-4 border-t border-foreground/10 pt-4">
+                <div
+                  className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                    isPrimary ? "text-primary" : "text-accent"
+                  }`}
+                >
+                  What it verifies
+                </div>
+                <ul className="mt-2.5 space-y-1.5">
+                  {s.verifies.map((v) => (
+                    <li key={v} className="flex gap-2 text-sm text-foreground/70">
+                      <Check
+                        className={`mt-0.5 size-3.5 shrink-0 ${isPrimary ? "text-primary" : "text-accent"}`}
+                      />
+                      {v}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -389,32 +404,52 @@ function WhySpecialist() {
               {
                 k: "Compliance",
                 v: "100%",
-                desc: "Written consent, documented sourcing and an auditable trail on every check — nothing runs off-record.",
+                icon: ShieldCheck,
+                desc: "Every check runs on a documented, auditable trail.",
+                proof:
+                  "Each case gets its own reference ID, and every source contact is logged with date, method and outcome — ready to be shown in the final report.",
               },
               {
                 k: "Quality",
                 v: "Zero-gap",
-                desc: "Every finding is cross-checked against source records; discrepancies are flagged, never smoothed over.",
+                icon: BadgeCheck,
+                desc: "Findings are cross-checked, never assumed.",
+                proof:
+                  "If a stated tenure or degree doesn't match the source record, the report flags the exact discrepancy and what the source confirmed instead.",
               },
               {
                 k: "Speed",
                 v: "Fast TAT",
-                desc: "Fully digital workflow — checks start the day you brief us, with no field visits slowing anything down.",
+                icon: Zap,
+                desc: "Fully digital, so nothing waits on logistics.",
+                proof:
+                  "Checks are initiated the same day the brief and consent arrive — employers, universities and databases are contacted immediately.",
               },
               {
                 k: "Trust",
                 v: "Consent-first",
-                desc: "Candidates know exactly what's being verified before we contact a single source.",
+                icon: UserCheck,
+                desc: "Candidates stay informed throughout.",
+                proof:
+                  "Every candidate signs a written consent form listing the exact checks before verification begins — no surprises for them or for you.",
               },
-            ].map(({ k, v, desc }) => (
+            ].map(({ k, v, icon: Icon, desc, proof }) => (
               <div key={k} className="glass rounded-2xl p-5">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-display text-xl font-bold text-primary">{v}</span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-foreground/55">
-                    {k}
+                <div className="flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
+                    <Icon className="size-4" />
                   </span>
+                  <div>
+                    <div className="font-display text-lg font-bold text-primary">{v}</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-foreground/55">
+                      {k}
+                    </div>
+                  </div>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/60">{desc}</p>
+                <p className="mt-3 text-sm leading-relaxed text-foreground/60">{desc}</p>
+                <p className="mt-2 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/75">
+                  {proof}
+                </p>
               </div>
             ))}
           </div>
