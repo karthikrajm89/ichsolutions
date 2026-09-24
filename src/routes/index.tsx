@@ -209,8 +209,8 @@ function Hero() {
               <div className="text-sm text-foreground/50">check types</div>
             </div>
             <div>
-              <div className="font-display text-3xl font-bold text-primary">100%</div>
-              <div className="text-sm text-foreground/50">digital delivery</div>
+              <div className="font-display text-3xl font-bold text-primary">Remote</div>
+              <div className="text-sm text-foreground/50">fast digital delivery</div>
             </div>
           </div>
         </div>
