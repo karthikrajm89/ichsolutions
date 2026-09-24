@@ -391,7 +391,7 @@ function Enquiry() {
     name: "",
     company: "",
     email: "",
-    service: SERVICE_OPTIONS[0],
+    service: SERVICE_OPTIONS[0]!,
     message: "",
   });
 
