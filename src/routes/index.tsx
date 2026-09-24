@@ -1,6 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Phone, MapPin, Loader2, CheckCircle2, Check } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Loader2,
+  CheckCircle2,
+  Check,
+  Briefcase,
+  GraduationCap,
+  MessagesSquare,
+  Fingerprint,
+  Home,
+  Gavel,
+  ShieldCheck,
+  BadgeCheck,
+  Zap,
+  UserCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -39,6 +56,7 @@ const NAV_LINKS = [
 const SERVICES = [
   {
     n: "01",
+    icon: Briefcase,
     title: "Employment verification",
     desc: "Confirmed directly with the employer's HR or payroll team — no guesswork, no assumptions.",
     verifies: [
@@ -50,6 +68,7 @@ const SERVICES = [
   },
   {
     n: "02",
+    icon: GraduationCap,
     title: "Education verification",
     desc: "Credentials validated at the source — with the university, board or issuing body itself.",
     verifies: [
@@ -57,10 +76,11 @@ const SERVICES = [
       "Institution, roll number and year of passing",
       "Authenticity of marksheets and certificates",
     ],
-    tone: "primary" as const,
+    tone: "accent" as const,
   },
   {
     n: "03",
+    icon: MessagesSquare,
     title: "Reference checks",
     desc: "Structured, consistent interviews — not a casual phone call with a friendly name.",
     verifies: [
@@ -72,6 +92,7 @@ const SERVICES = [
   },
   {
     n: "04",
+    icon: Fingerprint,
     title: "Identity verification",
     desc: "Government ID checked for authenticity, then cross-matched across every document in the file.",
     verifies: [
@@ -79,10 +100,11 @@ const SERVICES = [
       "Name and date-of-birth consistency across documents",
       "Signs of tampering, forgery or identity mismatch",
     ],
-    tone: "primary" as const,
+    tone: "accent" as const,
   },
   {
     n: "05",
+    icon: Home,
     title: "Address verification",
     desc: "Residential and correspondence addresses confirmed through digital records — fully remote, no doorstep visits.",
     verifies: [
@@ -94,6 +116,7 @@ const SERVICES = [
   },
   {
     n: "06",
+    icon: Gavel,
     title: "Criminal record",
     desc: "Searched through official court and record databases — with written consent, handled with care.",
     verifies: [
