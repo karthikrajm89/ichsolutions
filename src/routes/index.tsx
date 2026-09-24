@@ -528,12 +528,21 @@ function Enquiry() {
     name: "",
     company: "",
     email: "",
-    service: SERVICE_OPTIONS[0]!,
+    services: [] as string[],
     message: "",
   });
 
   function update(field: keyof typeof form, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function toggleService(opt: string) {
+    setForm((f) => ({
+      ...f,
+      services: f.services.includes(opt)
+        ? f.services.filter((s) => s !== opt)
+        : [...f.services, opt],
+    }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -542,12 +551,16 @@ function Enquiry() {
       toast.error("Please add your name and work email.");
       return;
     }
+    if (form.services.length === 0) {
+      toast.error("Please select at least one service.");
+      return;
+    }
     setSubmitting(true);
     const { error } = await supabase.from("enquiries").insert({
       name: form.name.trim(),
       company: form.company.trim() || null,
       email: form.email.trim(),
-      service: form.service,
+      service: form.services.join(", "),
       message: form.message.trim() || null,
     });
     setSubmitting(false);
@@ -627,17 +640,54 @@ function Enquiry() {
                 onChange={(e) => update("email", e.target.value)}
                 required
               />
-              <select
-                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground/70 outline-none focus:border-primary"
-                value={form.service}
-                onChange={(e) => update("service", e.target.value)}
-              >
-                {SERVICE_OPTIONS.map((opt) => (
-                  <option key={opt} className="text-popover-foreground" value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-sm text-foreground/70">Services needed</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        services:
+                          f.services.length === SERVICE_OPTIONS.length
+                            ? []
+                            : [...SERVICE_OPTIONS],
+                      }))
+                    }
+                    className="text-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:text-accent"
+                  >
+                    {form.services.length === SERVICE_OPTIONS.length ? "Clear all" : "Select all"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {SERVICE_OPTIONS.map((opt) => {
+                    const selected = form.services.includes(opt);
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => toggleService(opt)}
+                        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                          selected
+                            ? "border-primary bg-primary/15 text-foreground"
+                            : "border-foreground/15 bg-foreground/5 text-foreground/60 hover:border-foreground/30"
+                        }`}
+                      >
+                        <span
+                          className={`grid size-5 shrink-0 place-items-center rounded-md border transition ${
+                            selected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-foreground/30"
+                          }`}
+                        >
+                          {selected && <Check className="size-3.5" />}
+                        </span>
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <textarea
                 rows={3}
                 className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
