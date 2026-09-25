@@ -734,7 +734,12 @@ function Enquiry() {
                   </p>
                 )}
               </div>
-              <div>
+              <div
+                id="enquiry-services"
+                ref={servicesRef}
+                tabIndex={-1}
+                className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm text-foreground/70">
                     Services needed
@@ -801,7 +806,9 @@ function Enquiry() {
                   })}
                 </div>
                 {errors.services && (
-                  <p className="mt-1.5 text-xs text-destructive">{errors.services}</p>
+                  <p id="enquiry-services-error" className="mt-1.5 text-xs text-destructive">
+                    {errors.services}
+                  </p>
                 )}
               </div>
               <textarea
