@@ -682,7 +682,10 @@ function Enquiry() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <input
+                    id="enquiry-name"
+                    ref={nameRef}
                     aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? "enquiry-name-error" : undefined}
                     className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
                       errors.name ? "border-destructive" : "border-foreground/15"
                     }`}
@@ -693,7 +696,11 @@ function Enquiry() {
                       if (errors.name) setErrors((er) => ({ ...er, name: undefined }));
                     }}
                   />
-                  {errors.name && <p className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
+                  {errors.name && (
+                    <p id="enquiry-name-error" className="mt-1.5 text-xs text-destructive">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <input
@@ -706,8 +713,11 @@ function Enquiry() {
               </div>
               <div>
                 <input
+                  id="enquiry-email"
+                  ref={emailRef}
                   type="email"
                   aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "enquiry-email-error" : undefined}
                   className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
                     errors.email ? "border-destructive" : "border-foreground/15"
                   }`}
@@ -718,7 +728,11 @@ function Enquiry() {
                     if (errors.email) setErrors((er) => ({ ...er, email: undefined }));
                   }}
                 />
-                {errors.email && <p className="mt-1.5 text-xs text-destructive">{errors.email}</p>}
+                {errors.email && (
+                  <p id="enquiry-email-error" className="mt-1.5 text-xs text-destructive">
+                    {errors.email}
+                  </p>
+                )}
               </div>
               <div>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
