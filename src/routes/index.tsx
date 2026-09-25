@@ -665,23 +665,38 @@ function Enquiry() {
                 required
               />
               <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm text-foreground/70">Services needed</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm((f) => ({
-                        ...f,
-                        services:
-                          f.services.length === SERVICE_OPTIONS.length
-                            ? []
-                            : [...SERVICE_OPTIONS],
-                      }))
-                    }
-                    className="text-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:text-accent"
-                  >
-                    {form.services.length === SERVICE_OPTIONS.length ? "Clear all" : "Select all"}
-                  </button>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm text-foreground/70">
+                    Services needed
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        form.services.length > 0
+                          ? "bg-primary/20 text-primary"
+                          : "bg-foreground/10 text-foreground/50"
+                      }`}
+                    >
+                      {form.services.length}/{SERVICE_OPTIONS.length} selected
+                    </span>
+                  </span>
+                  {form.services.length < SERVICE_OPTIONS.length ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((f) => ({ ...f, services: [...SERVICE_OPTIONS] }))
+                      }
+                      className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      Select all services
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, services: [] }))}
+                      className="rounded-lg border border-foreground/25 bg-foreground/10 px-3 py-1.5 text-xs font-semibold text-foreground/75 transition hover:bg-foreground/15 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      Clear all
+                    </button>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {SERVICE_OPTIONS.map((opt) => {
@@ -690,11 +705,12 @@ function Enquiry() {
                       <button
                         key={opt}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => toggleService(opt)}
-                        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                           selected
-                            ? "border-primary bg-primary/15 text-foreground"
-                            : "border-foreground/15 bg-foreground/5 text-foreground/60 hover:border-foreground/30"
+                            ? "border-primary bg-primary/20 text-foreground ring-1 ring-primary/40 hover:bg-primary/25"
+                            : "border-foreground/15 bg-foreground/5 text-foreground/60 hover:border-foreground/40 hover:bg-foreground/10 hover:text-foreground/90"
                         }`}
                       >
                         <span
@@ -706,7 +722,10 @@ function Enquiry() {
                         >
                           {selected && <Check className="size-3.5" />}
                         </span>
-                        {opt}
+                        <span className="flex-1">{opt}</span>
+                        {selected && (
+                          <X aria-hidden className="size-3.5 shrink-0 text-foreground/45" />
+                        )}
                       </button>
                     );
                   })}
