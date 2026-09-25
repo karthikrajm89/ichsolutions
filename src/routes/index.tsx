@@ -679,6 +679,58 @@ function Enquiry() {
             </div>
           ) : (
             <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+              {/* Screen-reader announcements for submission status */}
+              <div aria-live="polite" className="sr-only">
+                {submitting
+                  ? "Sending your enquiry…"
+                  : sent
+                    ? "Your enquiry was sent successfully."
+                    : sendFailed
+                      ? "Your enquiry could not be sent. Please try again."
+                      : ""}
+              </div>
+              {Object.keys(errors).length > 0 && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-destructive/50 bg-destructive/10 p-4"
+                >
+                  <p className="text-sm font-semibold text-destructive">
+                    Please fix the following before sending:
+                  </p>
+                  <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-destructive/90">
+                    {errors.name && (
+                      <li>
+                        <a href="#enquiry-name" className="underline underline-offset-2 hover:text-destructive">
+                          {errors.name}
+                        </a>
+                      </li>
+                    )}
+                    {errors.email && (
+                      <li>
+                        <a href="#enquiry-email" className="underline underline-offset-2 hover:text-destructive">
+                          {errors.email}
+                        </a>
+                      </li>
+                    )}
+                    {errors.services && (
+                      <li>
+                        <a href="#enquiry-services" className="underline underline-offset-2 hover:text-destructive">
+                          {errors.services}
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
+              {sendFailed && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive"
+                >
+                  Your enquiry couldn't be sent — please check your connection and try again. Your
+                  details and selected services are still here.
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <input
@@ -821,9 +873,10 @@ function Enquiry() {
               <button
                 type="submit"
                 disabled={submitting}
+                aria-busy={submitting}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-3 font-display font-semibold text-primary-foreground disabled:opacity-60"
               >
-                {submitting && <Loader2 className="size-4 animate-spin" />}
+                {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
                 {submitting ? "Sending…" : "Send enquiry"}
               </button>
             </form>
