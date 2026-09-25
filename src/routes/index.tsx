@@ -548,6 +548,8 @@ function Compliance() {
 function Enquiry() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; email?: string; services?: string }>({});
+  const [lastServices, setLastServices] = useState<string[]>([]);
   const [form, setForm] = useState({
     name: "",
     company: "",
@@ -567,6 +569,7 @@ function Enquiry() {
         ? f.services.filter((s) => s !== opt)
         : [...f.services, opt],
     }));
+    if (errors.services) setErrors((er) => ({ ...er, services: undefined }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -769,6 +772,9 @@ function Enquiry() {
                     );
                   })}
                 </div>
+                {errors.services && (
+                  <p className="mt-1.5 text-xs text-destructive">{errors.services}</p>
+                )}
               </div>
               <textarea
                 rows={3}
