@@ -7,6 +7,7 @@ import {
   Loader2,
   CheckCircle2,
   Check,
+  X,
   Briefcase,
   GraduationCap,
   MessagesSquare,
@@ -314,16 +315,23 @@ function Services() {
           </p>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {SERVICES.map((s) => {
           const isPrimary = s.tone === "primary";
           return (
             <div
               key={s.n}
-              className={`glass group relative flex flex-col overflow-hidden rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
-                isPrimary ? "ring-1 ring-primary/25" : "ring-1 ring-accent/40"
+              className={`glass group relative flex flex-col overflow-hidden rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
+                isPrimary ? "ring-1 ring-primary/35" : "ring-1 ring-accent/55"
               }`}
             >
+              {/* group tint — cyan wash vs violet wash, kept subtle for text contrast */}
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 ${
+                  isPrimary ? "bg-primary/[0.07]" : "bg-accent/[0.11]"
+                }`}
+              />
               <span
                 aria-hidden
                 className={`pointer-events-none absolute inset-x-0 top-0 h-px ${
@@ -338,32 +346,36 @@ function Services() {
               >
                 {s.n}
               </span>
-              <div className="relative flex items-center gap-3">
+              <div className="relative flex items-center gap-2.5 sm:gap-3">
                 <div
-                  className={`grid size-10 shrink-0 place-items-center rounded-xl transition-colors sm:size-12 ${
+                  className={`grid size-9 shrink-0 place-items-center rounded-xl transition-colors sm:size-12 ${
                     isPrimary
-                      ? "bg-primary/15 text-primary group-hover:bg-primary/25"
-                      : "bg-accent/25 text-accent group-hover:bg-accent/40"
+                      ? "bg-primary/15 text-primary group-hover:bg-primary/30"
+                      : "bg-accent/30 text-accent group-hover:bg-accent/50"
                   }`}
                 >
-                  <s.icon className="size-5 sm:size-6" />
+                  <s.icon className="size-4 sm:size-6" />
                 </div>
-                <h3 className="font-display text-lg font-semibold sm:text-xl">{s.title}</h3>
+                <h3 className="font-display text-base font-semibold leading-tight sm:text-xl">
+                  {s.title}
+                </h3>
               </div>
               <p className="relative mt-2.5 hidden text-sm text-foreground/55 sm:block">{s.desc}</p>
-              <div className="relative mt-4 border-t border-foreground/10 pt-3 sm:pt-4">
+              <div className="relative mt-3 border-t border-foreground/10 pt-2.5 sm:mt-4 sm:pt-4">
                 <div
-                  className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                  className={`text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px] ${
                     isPrimary ? "text-primary" : "text-accent"
                   }`}
                 >
                   What it verifies
                 </div>
-                <ul className="mt-2 space-y-1 sm:mt-2.5 sm:space-y-1.5">
+                <ul className="mt-1.5 space-y-1 sm:mt-2.5 sm:space-y-1.5">
                   {s.verifies.map((v) => (
-                    <li key={v} className="flex gap-2 text-sm text-foreground/70">
+                    <li key={v} className="flex gap-1.5 text-[13px] leading-snug text-foreground/75 sm:gap-2 sm:text-sm">
                       <Check
-                        className={`mt-0.5 size-3.5 shrink-0 ${isPrimary ? "text-primary" : "text-accent"}`}
+                        className={`mt-0.5 size-3 shrink-0 sm:size-3.5 ${
+                          isPrimary ? "text-primary" : "text-accent"
+                        }`}
                       />
                       {v}
                     </li>
@@ -536,6 +548,12 @@ function Compliance() {
 function Enquiry() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<{
+    name?: string | undefined;
+    email?: string | undefined;
+    services?: string | undefined;
+  }>({});
+  const [lastServices, setLastServices] = useState<string[]>([]);
   const [form, setForm] = useState({
     name: "",
     company: "",
@@ -555,18 +573,25 @@ function Enquiry() {
         ? f.services.filter((s) => s !== opt)
         : [...f.services, opt],
     }));
+    if (errors.services) setErrors((er) => ({ ...er, services: undefined }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim()) {
-      toast.error("Please add your name and work email.");
+    const errs: { name?: string; email?: string; services?: string } = {};
+    if (!form.name.trim()) errs.name = "Please add your name.";
+    if (!form.email.trim()) {
+      errs.email = "Please add your work email.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      errs.email = "Please enter a valid email address.";
+    }
+    if (form.services.length === 0) errs.services = "Please select at least one service.";
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      toast.error("Please fix the highlighted fields.");
       return;
     }
-    if (form.services.length === 0) {
-      toast.error("Please select at least one service.");
-      return;
-    }
+    setLastServices(form.services);
     setSubmitting(true);
     const { error } = await supabase.from("enquiries").insert({
       name: form.name.trim(),
@@ -626,50 +651,98 @@ function Enquiry() {
                 Thank you — your enquiry is in. You'll get a personal reply with scope, timeline and
                 pricing within one business day.
               </p>
+              {lastServices.length > 0 && (
+                <div className="w-full max-w-sm rounded-xl border border-foreground/15 bg-foreground/5 p-4 text-left">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                    Services you requested
+                  </div>
+                  <ul className="mt-2 space-y-1.5">
+                    {lastServices.map((s) => (
+                      <li key={s} className="flex items-center gap-2 text-sm text-foreground/80">
+                        <Check className="size-3.5 shrink-0 text-primary" />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
-            <form className="space-y-4" onSubmit={handleSubmit}>
+            <form className="space-y-4" onSubmit={handleSubmit} noValidate>
               <div className="grid gap-4 sm:grid-cols-2">
-                <input
-                  className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                  placeholder="Your name"
-                  value={form.name}
-                  onChange={(e) => update("name", e.target.value)}
-                  required
-                />
-                <input
-                  className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                  placeholder="Company"
-                  value={form.company}
-                  onChange={(e) => update("company", e.target.value)}
-                />
+                <div>
+                  <input
+                    aria-invalid={!!errors.name}
+                    className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
+                      errors.name ? "border-destructive" : "border-foreground/15"
+                    }`}
+                    placeholder="Your name"
+                    value={form.name}
+                    onChange={(e) => {
+                      update("name", e.target.value);
+                      if (errors.name) setErrors((er) => ({ ...er, name: undefined }));
+                    }}
+                  />
+                  {errors.name && <p className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
+                </div>
+                <div>
+                  <input
+                    className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
+                    placeholder="Company"
+                    value={form.company}
+                    onChange={(e) => update("company", e.target.value)}
+                  />
+                </div>
               </div>
-              <input
-                type="email"
-                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                placeholder="Work email"
-                value={form.email}
-                onChange={(e) => update("email", e.target.value)}
-                required
-              />
               <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm text-foreground/70">Services needed</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm((f) => ({
-                        ...f,
-                        services:
-                          f.services.length === SERVICE_OPTIONS.length
-                            ? []
-                            : [...SERVICE_OPTIONS],
-                      }))
-                    }
-                    className="text-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:text-accent"
-                  >
-                    {form.services.length === SERVICE_OPTIONS.length ? "Clear all" : "Select all"}
-                  </button>
+                <input
+                  type="email"
+                  aria-invalid={!!errors.email}
+                  className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
+                    errors.email ? "border-destructive" : "border-foreground/15"
+                  }`}
+                  placeholder="Work email"
+                  value={form.email}
+                  onChange={(e) => {
+                    update("email", e.target.value);
+                    if (errors.email) setErrors((er) => ({ ...er, email: undefined }));
+                  }}
+                />
+                {errors.email && <p className="mt-1.5 text-xs text-destructive">{errors.email}</p>}
+              </div>
+              <div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm text-foreground/70">
+                    Services needed
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        form.services.length > 0
+                          ? "bg-primary/20 text-primary"
+                          : "bg-foreground/10 text-foreground/50"
+                      }`}
+                    >
+                      {form.services.length}/{SERVICE_OPTIONS.length} selected
+                    </span>
+                  </span>
+                  {form.services.length < SERVICE_OPTIONS.length ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((f) => ({ ...f, services: [...SERVICE_OPTIONS] }))
+                      }
+                      className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      Select all services
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, services: [] }))}
+                      className="rounded-lg border border-foreground/25 bg-foreground/10 px-3 py-1.5 text-xs font-semibold text-foreground/75 transition hover:bg-foreground/15 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                      Clear all
+                    </button>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {SERVICE_OPTIONS.map((opt) => {
@@ -678,11 +751,12 @@ function Enquiry() {
                       <button
                         key={opt}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => toggleService(opt)}
-                        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                           selected
-                            ? "border-primary bg-primary/15 text-foreground"
-                            : "border-foreground/15 bg-foreground/5 text-foreground/60 hover:border-foreground/30"
+                            ? "border-primary bg-primary/20 text-foreground ring-1 ring-primary/40 hover:bg-primary/25"
+                            : "border-foreground/15 bg-foreground/5 text-foreground/60 hover:border-foreground/40 hover:bg-foreground/10 hover:text-foreground/90"
                         }`}
                       >
                         <span
@@ -694,11 +768,17 @@ function Enquiry() {
                         >
                           {selected && <Check className="size-3.5" />}
                         </span>
-                        {opt}
+                        <span className="flex-1">{opt}</span>
+                        {selected && (
+                          <X aria-hidden className="size-3.5 shrink-0 text-foreground/45" />
+                        )}
                       </button>
                     );
                   })}
                 </div>
+                {errors.services && (
+                  <p className="mt-1.5 text-xs text-destructive">{errors.services}</p>
+                )}
               </div>
               <textarea
                 rows={3}
