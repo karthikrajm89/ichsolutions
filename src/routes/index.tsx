@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Mail,
   Phone,
@@ -548,12 +548,16 @@ function Compliance() {
 function Enquiry() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
   const [errors, setErrors] = useState<{
     name?: string | undefined;
     email?: string | undefined;
     services?: string | undefined;
   }>({});
   const [lastServices, setLastServices] = useState<string[]>([]);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const servicesRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState({
     name: "",
     company: "",
@@ -589,9 +593,14 @@ function Enquiry() {
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       toast.error("Please fix the highlighted fields.");
+      // Move focus to the first invalid field so it's easy to find.
+      if (errs.name) nameRef.current?.focus();
+      else if (errs.email) emailRef.current?.focus();
+      else servicesRef.current?.focus();
       return;
     }
     setLastServices(form.services);
+    setSendFailed(false);
     setSubmitting(true);
     const { error } = await supabase.from("enquiries").insert({
       name: form.name.trim(),
@@ -602,6 +611,7 @@ function Enquiry() {
     });
     setSubmitting(false);
     if (error) {
+      setSendFailed(true);
       toast.error("Couldn't send your enquiry. Please try again.");
       return;
     }
@@ -669,10 +679,65 @@ function Enquiry() {
             </div>
           ) : (
             <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+              {/* Screen-reader announcements for submission status */}
+              <div aria-live="polite" className="sr-only">
+                {submitting
+                  ? "Sending your enquiry…"
+                  : sent
+                    ? "Your enquiry was sent successfully."
+                    : sendFailed
+                      ? "Your enquiry could not be sent. Please try again."
+                      : ""}
+              </div>
+              {Object.keys(errors).length > 0 && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-destructive/50 bg-destructive/10 p-4"
+                >
+                  <p className="text-sm font-semibold text-destructive">
+                    Please fix the following before sending:
+                  </p>
+                  <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-destructive/90">
+                    {errors.name && (
+                      <li>
+                        <a href="#enquiry-name" className="underline underline-offset-2 hover:text-destructive">
+                          {errors.name}
+                        </a>
+                      </li>
+                    )}
+                    {errors.email && (
+                      <li>
+                        <a href="#enquiry-email" className="underline underline-offset-2 hover:text-destructive">
+                          {errors.email}
+                        </a>
+                      </li>
+                    )}
+                    {errors.services && (
+                      <li>
+                        <a href="#enquiry-services" className="underline underline-offset-2 hover:text-destructive">
+                          {errors.services}
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
+              {sendFailed && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive"
+                >
+                  Your enquiry couldn't be sent — please check your connection and try again. Your
+                  details and selected services are still here.
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <input
+                    id="enquiry-name"
+                    ref={nameRef}
                     aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? "enquiry-name-error" : undefined}
                     className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
                       errors.name ? "border-destructive" : "border-foreground/15"
                     }`}
@@ -683,7 +748,11 @@ function Enquiry() {
                       if (errors.name) setErrors((er) => ({ ...er, name: undefined }));
                     }}
                   />
-                  {errors.name && <p className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
+                  {errors.name && (
+                    <p id="enquiry-name-error" className="mt-1.5 text-xs text-destructive">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <input
@@ -696,8 +765,11 @@ function Enquiry() {
               </div>
               <div>
                 <input
+                  id="enquiry-email"
+                  ref={emailRef}
                   type="email"
                   aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "enquiry-email-error" : undefined}
                   className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
                     errors.email ? "border-destructive" : "border-foreground/15"
                   }`}
@@ -708,9 +780,18 @@ function Enquiry() {
                     if (errors.email) setErrors((er) => ({ ...er, email: undefined }));
                   }}
                 />
-                {errors.email && <p className="mt-1.5 text-xs text-destructive">{errors.email}</p>}
+                {errors.email && (
+                  <p id="enquiry-email-error" className="mt-1.5 text-xs text-destructive">
+                    {errors.email}
+                  </p>
+                )}
               </div>
-              <div>
+              <div
+                id="enquiry-services"
+                ref={servicesRef}
+                tabIndex={-1}
+                className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm text-foreground/70">
                     Services needed
@@ -777,7 +858,9 @@ function Enquiry() {
                   })}
                 </div>
                 {errors.services && (
-                  <p className="mt-1.5 text-xs text-destructive">{errors.services}</p>
+                  <p id="enquiry-services-error" className="mt-1.5 text-xs text-destructive">
+                    {errors.services}
+                  </p>
                 )}
               </div>
               <textarea
@@ -790,9 +873,10 @@ function Enquiry() {
               <button
                 type="submit"
                 disabled={submitting}
+                aria-busy={submitting}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-3 font-display font-semibold text-primary-foreground disabled:opacity-60"
               >
-                {submitting && <Loader2 className="size-4 animate-spin" />}
+                {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
                 {submitting ? "Sending…" : "Send enquiry"}
               </button>
             </form>
