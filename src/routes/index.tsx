@@ -571,14 +571,20 @@ function Enquiry() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim()) {
-      toast.error("Please add your name and work email.");
+    const errs: { name?: string; email?: string; services?: string } = {};
+    if (!form.name.trim()) errs.name = "Please add your name.";
+    if (!form.email.trim()) {
+      errs.email = "Please add your work email.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      errs.email = "Please enter a valid email address.";
+    }
+    if (form.services.length === 0) errs.services = "Please select at least one service.";
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      toast.error("Please fix the highlighted fields.");
       return;
     }
-    if (form.services.length === 0) {
-      toast.error("Please select at least one service.");
-      return;
-    }
+    setLastServices(form.services);
     setSubmitting(true);
     const { error } = await supabase.from("enquiries").insert({
       name: form.name.trim(),
@@ -638,32 +644,65 @@ function Enquiry() {
                 Thank you — your enquiry is in. You'll get a personal reply with scope, timeline and
                 pricing within one business day.
               </p>
+              {lastServices.length > 0 && (
+                <div className="w-full max-w-sm rounded-xl border border-foreground/15 bg-foreground/5 p-4 text-left">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                    Services you requested
+                  </div>
+                  <ul className="mt-2 space-y-1.5">
+                    {lastServices.map((s) => (
+                      <li key={s} className="flex items-center gap-2 text-sm text-foreground/80">
+                        <Check className="size-3.5 shrink-0 text-primary" />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
-            <form className="space-y-4" onSubmit={handleSubmit}>
+            <form className="space-y-4" onSubmit={handleSubmit} noValidate>
               <div className="grid gap-4 sm:grid-cols-2">
-                <input
-                  className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                  placeholder="Your name"
-                  value={form.name}
-                  onChange={(e) => update("name", e.target.value)}
-                  required
-                />
-                <input
-                  className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                  placeholder="Company"
-                  value={form.company}
-                  onChange={(e) => update("company", e.target.value)}
-                />
+                <div>
+                  <input
+                    aria-invalid={!!errors.name}
+                    className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
+                      errors.name ? "border-destructive" : "border-foreground/15"
+                    }`}
+                    placeholder="Your name"
+                    value={form.name}
+                    onChange={(e) => {
+                      update("name", e.target.value);
+                      if (errors.name) setErrors((er) => ({ ...er, name: undefined }));
+                    }}
+                  />
+                  {errors.name && <p className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
+                </div>
+                <div>
+                  <input
+                    className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
+                    placeholder="Company"
+                    value={form.company}
+                    onChange={(e) => update("company", e.target.value)}
+                  />
+                </div>
               </div>
-              <input
-                type="email"
-                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                placeholder="Work email"
-                value={form.email}
-                onChange={(e) => update("email", e.target.value)}
-                required
-              />
+              <div>
+                <input
+                  type="email"
+                  aria-invalid={!!errors.email}
+                  className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
+                    errors.email ? "border-destructive" : "border-foreground/15"
+                  }`}
+                  placeholder="Work email"
+                  value={form.email}
+                  onChange={(e) => {
+                    update("email", e.target.value);
+                    if (errors.email) setErrors((er) => ({ ...er, email: undefined }));
+                  }}
+                />
+                {errors.email && <p className="mt-1.5 text-xs text-destructive">{errors.email}</p>}
+              </div>
               <div>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm text-foreground/70">
