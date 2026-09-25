@@ -548,12 +548,16 @@ function Compliance() {
 function Enquiry() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
   const [errors, setErrors] = useState<{
     name?: string | undefined;
     email?: string | undefined;
     services?: string | undefined;
   }>({});
   const [lastServices, setLastServices] = useState<string[]>([]);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const servicesRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState({
     name: "",
     company: "",
@@ -589,9 +593,14 @@ function Enquiry() {
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       toast.error("Please fix the highlighted fields.");
+      // Move focus to the first invalid field so it's easy to find.
+      if (errs.name) nameRef.current?.focus();
+      else if (errs.email) emailRef.current?.focus();
+      else servicesRef.current?.focus();
       return;
     }
     setLastServices(form.services);
+    setSendFailed(false);
     setSubmitting(true);
     const { error } = await supabase.from("enquiries").insert({
       name: form.name.trim(),
@@ -602,6 +611,7 @@ function Enquiry() {
     });
     setSubmitting(false);
     if (error) {
+      setSendFailed(true);
       toast.error("Couldn't send your enquiry. Please try again.");
       return;
     }
