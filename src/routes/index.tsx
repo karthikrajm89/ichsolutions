@@ -548,7 +548,11 @@ function Compliance() {
 function Enquiry() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; email?: string; services?: string }>({});
+  const [errors, setErrors] = useState<{
+    name?: string | undefined;
+    email?: string | undefined;
+    services?: string | undefined;
+  }>({});
   const [lastServices, setLastServices] = useState<string[]>([]);
   const [form, setForm] = useState({
     name: "",
