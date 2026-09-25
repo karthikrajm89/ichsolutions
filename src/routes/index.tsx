@@ -7,6 +7,7 @@ import {
   Loader2,
   CheckCircle2,
   Check,
+  X,
   Briefcase,
   GraduationCap,
   MessagesSquare,
@@ -314,16 +315,23 @@ function Services() {
           </p>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {SERVICES.map((s) => {
           const isPrimary = s.tone === "primary";
           return (
             <div
               key={s.n}
-              className={`glass group relative flex flex-col overflow-hidden rounded-2xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
-                isPrimary ? "ring-1 ring-primary/25" : "ring-1 ring-accent/40"
+              className={`glass group relative flex flex-col overflow-hidden rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
+                isPrimary ? "ring-1 ring-primary/35" : "ring-1 ring-accent/55"
               }`}
             >
+              {/* group tint — cyan wash vs violet wash, kept subtle for text contrast */}
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 ${
+                  isPrimary ? "bg-primary/[0.07]" : "bg-accent/[0.11]"
+                }`}
+              />
               <span
                 aria-hidden
                 className={`pointer-events-none absolute inset-x-0 top-0 h-px ${
@@ -338,32 +346,36 @@ function Services() {
               >
                 {s.n}
               </span>
-              <div className="relative flex items-center gap-3">
+              <div className="relative flex items-center gap-2.5 sm:gap-3">
                 <div
-                  className={`grid size-10 shrink-0 place-items-center rounded-xl transition-colors sm:size-12 ${
+                  className={`grid size-9 shrink-0 place-items-center rounded-xl transition-colors sm:size-12 ${
                     isPrimary
-                      ? "bg-primary/15 text-primary group-hover:bg-primary/25"
-                      : "bg-accent/25 text-accent group-hover:bg-accent/40"
+                      ? "bg-primary/15 text-primary group-hover:bg-primary/30"
+                      : "bg-accent/30 text-accent group-hover:bg-accent/50"
                   }`}
                 >
-                  <s.icon className="size-5 sm:size-6" />
+                  <s.icon className="size-4 sm:size-6" />
                 </div>
-                <h3 className="font-display text-lg font-semibold sm:text-xl">{s.title}</h3>
+                <h3 className="font-display text-base font-semibold leading-tight sm:text-xl">
+                  {s.title}
+                </h3>
               </div>
               <p className="relative mt-2.5 hidden text-sm text-foreground/55 sm:block">{s.desc}</p>
-              <div className="relative mt-4 border-t border-foreground/10 pt-3 sm:pt-4">
+              <div className="relative mt-3 border-t border-foreground/10 pt-2.5 sm:mt-4 sm:pt-4">
                 <div
-                  className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                  className={`text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px] ${
                     isPrimary ? "text-primary" : "text-accent"
                   }`}
                 >
                   What it verifies
                 </div>
-                <ul className="mt-2 space-y-1 sm:mt-2.5 sm:space-y-1.5">
+                <ul className="mt-1.5 space-y-1 sm:mt-2.5 sm:space-y-1.5">
                   {s.verifies.map((v) => (
-                    <li key={v} className="flex gap-2 text-sm text-foreground/70">
+                    <li key={v} className="flex gap-1.5 text-[13px] leading-snug text-foreground/75 sm:gap-2 sm:text-sm">
                       <Check
-                        className={`mt-0.5 size-3.5 shrink-0 ${isPrimary ? "text-primary" : "text-accent"}`}
+                        className={`mt-0.5 size-3 shrink-0 sm:size-3.5 ${
+                          isPrimary ? "text-primary" : "text-accent"
+                        }`}
                       />
                       {v}
                     </li>
