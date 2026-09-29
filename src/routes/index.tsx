@@ -636,13 +636,13 @@ function Enquiry() {
                 <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
                   <Mail className="size-4" />
                 </span>
-                <span className="text-foreground/75">hello@ichsolutions.in</span>
+                <span className="text-foreground/75">contact@ichsolutions.in</span>
               </div>
               <div className="flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
                   <Phone className="size-4" />
                 </span>
-                <span className="text-foreground/75">+91 90000 00000</span>
+                <span className="text-foreground/75">+91 73393 37858</span>
               </div>
               <div className="flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
