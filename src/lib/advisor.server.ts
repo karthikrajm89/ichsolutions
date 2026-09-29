@@ -23,7 +23,7 @@ Given a prospective client's description of their hiring and verification needs,
 {"recommended":[{"check":"<exact name from the list>","reason":"<one short sentence, specific to their role>"}],"summary":"<an enquiry summary of 60-110 words written in first person from the client to ICH Solutions: roles, volume, locations, urgency and the checks requested>"}`;
 
 export async function runAdvisor(description: string): Promise<AdvisorResult> {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env['LOVABLE_API_KEY'];
   if (!apiKey) throw new Error("AI assistant is not configured.");
 
   let runId: string | undefined;
