@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { recommendChecks } from "@/lib/advisor.functions";
 import {
   Mail,
   Phone,
@@ -18,6 +20,7 @@ import {
   BadgeCheck,
   Zap,
   UserCheck,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -177,6 +180,7 @@ function IndexPage() {
         <WhySpecialist />
         <Process />
         <Compliance />
+        <Advisor />
         <Enquiry />
       </main>
 
@@ -545,6 +549,141 @@ function Compliance() {
   );
 }
 
+function Advisor() {
+  const recommend = useServerFn(recommendChecks);
+  const [description, setDescription] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    recommended: { check: string; reason: string }[];
+    summary: string;
+  } | null>(null);
+
+  async function run(e: React.FormEvent) {
+    e.preventDefault();
+    if (description.trim().length < 15) {
+      setError("Please describe your hiring needs in a sentence or two.");
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await recommend({ data: { description } });
+      if (res.ok) setResult(res.result);
+      else setError(res.error);
+    } catch {
+      setError("The assistant couldn't be reached. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function useInEnquiry() {
+    if (!result) return;
+    window.dispatchEvent(
+      new CustomEvent("ich:prefill", {
+        detail: { services: result.recommended.map((r) => r.check), message: result.summary },
+      }),
+    );
+    document.getElementById("enquiry")?.scrollIntoView({ behavior: "smooth" });
+    toast.success("Recommended checks and summary added to your enquiry.");
+  }
+
+  return (
+    <section id="advisor" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <div className="glass rounded-3xl p-8 md:p-12">
+        <div className="flex items-center gap-2 text-sm font-medium text-primary">
+          <Sparkles className="size-4" /> AI-powered check advisor
+        </div>
+        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-4xl">
+          Not sure which checks you need?
+        </h2>
+        <p className="mt-3 max-w-2xl text-foreground/60">
+          Describe the roles you're hiring for, how many candidates and where they're based. We'll
+          recommend relevant remote checks and draft your enquiry.
+        </p>
+        <form onSubmit={run} className="mt-6 space-y-3">
+          <label htmlFor="advisor-desc" className="sr-only">
+            Describe your hiring and verification needs
+          </label>
+          <textarea
+            id="advisor-desc"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={2000}
+            rows={4}
+            aria-invalid={!!error}
+            aria-describedby={error ? "advisor-error" : undefined}
+            placeholder="e.g. We're a Chennai fintech hiring 12 customer support agents and 2 finance analysts this month, mostly freshers from Tamil Nadu colleges."
+            className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60"
+            >
+              {loading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+              {loading ? "Analysing your needs…" : "Recommend checks"}
+            </button>
+            <span className="text-xs text-foreground/50">
+              Suggestions only — we confirm scope with you before any work begins.
+            </span>
+          </div>
+          <div aria-live="polite">
+            {error && (
+              <p id="advisor-error" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+          </div>
+        </form>
+
+        {result && (
+          <div className="mt-8 grid gap-6 lg:grid-cols-2" aria-live="polite">
+            <div>
+              <h3 className="font-display text-lg font-semibold">Recommended checks</h3>
+              {result.recommended.length === 0 ? (
+                <p className="mt-3 text-sm text-foreground/60">
+                  No matching checks found — try adding more detail about the roles.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-3">
+                  {result.recommended.map((r) => (
+                    <li
+                      key={r.check}
+                      className="rounded-xl border border-primary/30 bg-primary/10 p-4"
+                    >
+                      <div className="flex items-center gap-2 text-sm font-semibold">
+                        <Check className="size-4 text-primary" /> {r.check}
+                      </div>
+                      <p className="mt-1 text-sm text-foreground/65">{r.reason}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-semibold">Your enquiry summary</h3>
+              <p className="mt-3 whitespace-pre-line rounded-xl border border-foreground/15 bg-foreground/5 p-4 text-sm text-foreground/75">
+                {result.summary}
+              </p>
+              <button
+                type="button"
+                onClick={useInEnquiry}
+                disabled={result.recommended.length === 0}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl border border-primary/50 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              >
+                Use in my enquiry
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Enquiry() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
@@ -565,6 +704,18 @@ function Enquiry() {
     services: [] as string[],
     message: "",
   });
+
+  useEffect(() => {
+    function onPrefill(e: Event) {
+      const { services, message } = (e as CustomEvent<{ services: string[]; message: string }>)
+        .detail;
+      setForm((f) => ({ ...f, services, message }));
+      setErrors((er) => ({ ...er, services: undefined }));
+      setSent(false);
+    }
+    window.addEventListener("ich:prefill", onPrefill);
+    return () => window.removeEventListener("ich:prefill", onPrefill);
+  }, []);
 
   function update(field: keyof typeof form, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -636,13 +787,23 @@ function Enquiry() {
                 <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
                   <Mail className="size-4" />
                 </span>
-                <span className="text-foreground/75">contact@ichsolutions.in</span>
+                <a
+                  href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks needed (employment / education / reference / identity / address / criminal record):\nCandidate locations:\nPreferred start date:\n\nThanks,\n")}`}
+                  className="rounded text-foreground/75 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  contact@ichsolutions.in
+                </a>
               </div>
               <div className="flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
                   <Phone className="size-4" />
                 </span>
-                <span className="text-foreground/75">+91 73393 37858</span>
+                <a
+                  href="tel:+917339337858"
+                  className="rounded text-foreground/75 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  +91 73393 37858
+                </a>
               </div>
               <div className="flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
