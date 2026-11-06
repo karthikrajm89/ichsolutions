@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { recommendChecks } from "@/lib/advisor.functions";
 import {
@@ -7,9 +7,7 @@ import {
   Phone,
   MapPin,
   Loader2,
-  CheckCircle2,
   Check,
-  X,
   Briefcase,
   GraduationCap,
   MessagesSquare,
@@ -22,8 +20,6 @@ import {
   UserCheck,
   Sparkles,
 } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -153,15 +149,6 @@ const PROCESS_STEPS = [
     title: "Signed report",
     desc: "A clean, decision-ready report delivered to you.",
   },
-];
-
-const SERVICE_OPTIONS = [
-  "Employment verification",
-  "Education verification",
-  "Reference checks",
-  "Identity verification",
-  "Address verification",
-  "Criminal record check",
 ];
 
 function IndexPage() {
@@ -578,17 +565,6 @@ function Advisor() {
     }
   }
 
-  function useInEnquiry() {
-    if (!result) return;
-    window.dispatchEvent(
-      new CustomEvent("ich:prefill", {
-        detail: { services: result.recommended.map((r) => r.check), message: result.summary },
-      }),
-    );
-    document.getElementById("enquiry")?.scrollIntoView({ behavior: "smooth" });
-    toast.success("Recommended checks and summary added to your enquiry.");
-  }
-
   return (
     <section id="advisor" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
       <div className="glass rounded-3xl p-8 md:p-12">
@@ -668,14 +644,16 @@ function Advisor() {
               <p className="mt-3 whitespace-pre-line rounded-xl border border-foreground/15 bg-foreground/5 p-4 text-sm text-foreground/75">
                 {result.summary}
               </p>
-              <button
-                type="button"
-                onClick={useInEnquiry}
-                disabled={result.recommended.length === 0}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl border border-primary/50 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              <a
+                href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent(`Hi ICH Solutions,\n\n${result.summary}\n\nChecks I would like to discuss:\n${result.recommended.map((r) => `- ${r.check}`).join("\n")}\n\nThanks,\n`)}`}
+                aria-disabled={result.recommended.length === 0}
+                onClick={(event) => {
+                  if (result.recommended.length === 0) event.preventDefault();
+                }}
+                className={`mt-4 inline-flex items-center gap-2 rounded-xl border border-primary/50 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${result.recommended.length === 0 ? "pointer-events-none opacity-50" : ""}`}
               >
-                Use in my enquiry
-              </button>
+                <Mail className="size-4" /> Email these checks
+              </a>
             </div>
           </div>
         )}
@@ -685,91 +663,6 @@ function Advisor() {
 }
 
 function Enquiry() {
-  const [submitting, setSubmitting] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [sendFailed, setSendFailed] = useState(false);
-  const [errors, setErrors] = useState<{
-    name?: string | undefined;
-    email?: string | undefined;
-    services?: string | undefined;
-  }>({});
-  const [lastServices, setLastServices] = useState<string[]>([]);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const servicesRef = useRef<HTMLDivElement>(null);
-  const [form, setForm] = useState({
-    name: "",
-    company: "",
-    email: "",
-    services: [] as string[],
-    message: "",
-  });
-
-  useEffect(() => {
-    function onPrefill(e: Event) {
-      const { services, message } = (e as CustomEvent<{ services: string[]; message: string }>)
-        .detail;
-      setForm((f) => ({ ...f, services, message }));
-      setErrors((er) => ({ ...er, services: undefined }));
-      setSent(false);
-    }
-    window.addEventListener("ich:prefill", onPrefill);
-    return () => window.removeEventListener("ich:prefill", onPrefill);
-  }, []);
-
-  function update(field: keyof typeof form, value: string) {
-    setForm((f) => ({ ...f, [field]: value }));
-  }
-
-  function toggleService(opt: string) {
-    setForm((f) => ({
-      ...f,
-      services: f.services.includes(opt)
-        ? f.services.filter((s) => s !== opt)
-        : [...f.services, opt],
-    }));
-    if (errors.services) setErrors((er) => ({ ...er, services: undefined }));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const errs: { name?: string; email?: string; services?: string } = {};
-    if (!form.name.trim()) errs.name = "Please add your name.";
-    if (!form.email.trim()) {
-      errs.email = "Please add your work email.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      errs.email = "Please enter a valid email address.";
-    }
-    if (form.services.length === 0) errs.services = "Please select at least one service.";
-    setErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      toast.error("Please fix the highlighted fields.");
-      // Move focus to the first invalid field so it's easy to find.
-      if (errs.name) nameRef.current?.focus();
-      else if (errs.email) emailRef.current?.focus();
-      else servicesRef.current?.focus();
-      return;
-    }
-    setLastServices(form.services);
-    setSendFailed(false);
-    setSubmitting(true);
-    const { error } = await supabase.from("enquiries").insert({
-      name: form.name.trim(),
-      company: form.company.trim() || null,
-      email: form.email.trim(),
-      service: form.services.join(", "),
-      message: form.message.trim() || null,
-    });
-    setSubmitting(false);
-    if (error) {
-      setSendFailed(true);
-      toast.error("Couldn't send your enquiry. Please try again.");
-      return;
-    }
-    setSent(true);
-    toast.success("Enquiry sent — expect a reply within one business day.");
-  }
-
   return (
     <section id="enquiry" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
       <div className="glass rounded-3xl p-8 md:p-12">
@@ -779,8 +672,8 @@ function Enquiry() {
               Start your enquiry.
             </h2>
             <p className="mt-4 text-foreground/60">
-              Tell us who you're verifying and which checks you need. We'll respond with a scoped
-              quote within one business day.
+              Review the available checks below, then call or email us with the service you need and
+              a few details about your hiring requirements.
             </p>
             <div className="mt-8 space-y-4 text-sm">
               <div className="flex items-center gap-3">
@@ -788,7 +681,7 @@ function Enquiry() {
                   <Mail className="size-4" />
                 </span>
                 <a
-                  href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks needed (employment / education / reference / identity / address / criminal record):\nCandidate locations:\nPreferred start date:\n\nThanks,\n")}`}
+                  href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks required:\nCandidate locations:\nPreferred start date:\n\nThanks,\n")}`}
                   className="rounded text-foreground/75 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   contact@ichsolutions.in
@@ -814,234 +707,49 @@ function Enquiry() {
             </div>
           </div>
 
-          {sent ? (
-            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-foreground/15 bg-foreground/5 p-8 text-center">
-              <CheckCircle2 className="size-10 text-primary" />
-              <h3 className="font-display text-xl font-semibold">Enquiry received</h3>
-              <p className="max-w-sm text-sm text-foreground/60">
-                Thank you — your enquiry is in. You'll get a personal reply with scope, timeline and
-                pricing within one business day.
-              </p>
-              {lastServices.length > 0 && (
-                <div className="w-full max-w-sm rounded-xl border border-foreground/15 bg-foreground/5 p-4 text-left">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                    Services you requested
-                  </div>
-                  <ul className="mt-2 space-y-1.5">
-                    {lastServices.map((s) => (
-                      <li key={s} className="flex items-center gap-2 text-sm text-foreground/80">
-                        <Check className="size-3.5 shrink-0 text-primary" />
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          ) : (
-            <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-              {/* Screen-reader announcements for submission status */}
-              <div aria-live="polite" className="sr-only">
-                {submitting
-                  ? "Sending your enquiry…"
-                  : sent
-                    ? "Your enquiry was sent successfully."
-                    : sendFailed
-                      ? "Your enquiry could not be sent. Please try again."
-                      : ""}
-              </div>
-              {Object.keys(errors).length > 0 && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-destructive/50 bg-destructive/10 p-4"
+          <div>
+            <h3 className="font-display text-xl font-semibold">Available verification services</h3>
+            <p className="mt-2 text-sm text-foreground/60">
+              Tell us which check or combination of checks you need. Every service is remote and
+              digital; candidate consent is required before checks begin.
+            </p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              {SERVICES.map((service) => (
+                <li
+                  key={service.n}
+                  className="flex items-start gap-3 rounded-xl border border-foreground/15 bg-foreground/5 p-4"
                 >
-                  <p className="text-sm font-semibold text-destructive">
-                    Please fix the following before sending:
-                  </p>
-                  <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-destructive/90">
-                    {errors.name && (
-                      <li>
-                        <a href="#enquiry-name" className="underline underline-offset-2 hover:text-destructive">
-                          {errors.name}
-                        </a>
-                      </li>
-                    )}
-                    {errors.email && (
-                      <li>
-                        <a href="#enquiry-email" className="underline underline-offset-2 hover:text-destructive">
-                          {errors.email}
-                        </a>
-                      </li>
-                    )}
-                    {errors.services && (
-                      <li>
-                        <a href="#enquiry-services" className="underline underline-offset-2 hover:text-destructive">
-                          {errors.services}
-                        </a>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-              )}
-              {sendFailed && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive"
-                >
-                  Your enquiry couldn't be sent — please check your connection and try again. Your
-                  details and selected services are still here.
-                </div>
-              )}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <input
-                    id="enquiry-name"
-                    ref={nameRef}
-                    aria-invalid={!!errors.name}
-                    aria-describedby={errors.name ? "enquiry-name-error" : undefined}
-                    className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
-                      errors.name ? "border-destructive" : "border-foreground/15"
-                    }`}
-                    placeholder="Your name"
-                    value={form.name}
-                    onChange={(e) => {
-                      update("name", e.target.value);
-                      if (errors.name) setErrors((er) => ({ ...er, name: undefined }));
-                    }}
-                  />
-                  {errors.name && (
-                    <p id="enquiry-name-error" className="mt-1.5 text-xs text-destructive">
-                      {errors.name}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <input
-                    className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                    placeholder="Company"
-                    value={form.company}
-                    onChange={(e) => update("company", e.target.value)}
-                  />
-                </div>
-              </div>
-              <div>
-                <input
-                  id="enquiry-email"
-                  ref={emailRef}
-                  type="email"
-                  aria-invalid={!!errors.email}
-                  aria-describedby={errors.email ? "enquiry-email-error" : undefined}
-                  className={`w-full rounded-xl border bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none transition focus:border-primary ${
-                    errors.email ? "border-destructive" : "border-foreground/15"
-                  }`}
-                  placeholder="Work email"
-                  value={form.email}
-                  onChange={(e) => {
-                    update("email", e.target.value);
-                    if (errors.email) setErrors((er) => ({ ...er, email: undefined }));
-                  }}
-                />
-                {errors.email && (
-                  <p id="enquiry-email-error" className="mt-1.5 text-xs text-destructive">
-                    {errors.email}
-                  </p>
-                )}
-              </div>
-              <div
-                id="enquiry-services"
-                ref={servicesRef}
-                tabIndex={-1}
-                className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm text-foreground/70">
-                    Services needed
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        form.services.length > 0
-                          ? "bg-primary/20 text-primary"
-                          : "bg-foreground/10 text-foreground/50"
-                      }`}
-                    >
-                      {form.services.length}/{SERVICE_OPTIONS.length} selected
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
+                    <service.icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold">{service.title}</span>
+                    <span className="mt-1 block text-xs leading-relaxed text-foreground/55">
+                      {service.desc}
                     </span>
                   </span>
-                  {form.services.length < SERVICE_OPTIONS.length ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm((f) => ({ ...f, services: [...SERVICE_OPTIONS] }))
-                      }
-                      className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      Select all services
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, services: [] }))}
-                      className="rounded-lg border border-foreground/25 bg-foreground/10 px-3 py-1.5 text-xs font-semibold text-foreground/75 transition hover:bg-foreground/15 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      Clear all
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {SERVICE_OPTIONS.map((opt) => {
-                    const selected = form.services.includes(opt);
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => toggleService(opt)}
-                        className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                          selected
-                            ? "border-primary bg-primary/20 text-foreground ring-1 ring-primary/40 hover:bg-primary/25"
-                            : "border-foreground/15 bg-foreground/5 text-foreground/60 hover:border-foreground/40 hover:bg-foreground/10 hover:text-foreground/90"
-                        }`}
-                      >
-                        <span
-                          className={`grid size-5 shrink-0 place-items-center rounded-md border transition ${
-                            selected
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-foreground/30"
-                          }`}
-                        >
-                          {selected && <Check className="size-3.5" />}
-                        </span>
-                        <span className="flex-1">{opt}</span>
-                        {selected && (
-                          <X aria-hidden className="size-3.5 shrink-0 text-foreground/45" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                {errors.services && (
-                  <p id="enquiry-services-error" className="mt-1.5 text-xs text-destructive">
-                    {errors.services}
-                  </p>
-                )}
-              </div>
-              <textarea
-                rows={3}
-                className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-4 py-3 text-sm text-foreground placeholder-foreground/40 outline-none focus:border-primary"
-                placeholder="What do you need verified?"
-                value={form.message}
-                onChange={(e) => update("message", e.target.value)}
-              />
-              <button
-                type="submit"
-                disabled={submitting}
-                aria-busy={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-3 font-display font-semibold text-primary-foreground disabled:opacity-60"
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-sm text-foreground/60">
+              When you contact us, include your company, roles, candidate volume, locations, and
+              required checks so we can understand your request.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks required:\nCandidate locations:\nPreferred start date:\n\nThanks,\n")}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-3 font-display text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                {submitting ? "Sending…" : "Send enquiry"}
-              </button>
-            </form>
-          )}
+                <Mail className="size-4" aria-hidden="true" /> Email your request
+              </a>
+              <a
+                href="tel:+917339337858"
+                className="inline-flex items-center gap-2 rounded-xl border border-foreground/20 bg-foreground/5 px-5 py-3 text-sm font-semibold text-foreground/85 transition hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <Phone className="size-4" aria-hidden="true" /> Call to discuss
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
