@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Replace the enquiry form and service picker with a manual service list and direct email/call requests
+- [x] Replace the enquiry form and service picker with a manual service list and direct email/call requests
 - [x] Clearly labeled "Select all services" with count badge; individual deselect via X icon
 - [x] Selected / hover / focus-visible states on service chips (aria-pressed)
 - [x] Distinct cyan vs violet card tints, borders, icon tiles (accessible contrast)
