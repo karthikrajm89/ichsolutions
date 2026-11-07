@@ -681,7 +681,7 @@ function Enquiry() {
                   <Mail className="size-4" />
                 </span>
                 <a
-                  href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks required:\nCandidate locations:\nPreferred start date:\n\nThanks,\n")}`}
+                  href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nContact Name:\nPhone number:\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks required:\nPreferred start date:\n\nThanks,\n")}`}
                   className="rounded text-foreground/75 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   contact@ichsolutions.in
@@ -732,12 +732,12 @@ function Enquiry() {
               ))}
             </ul>
             <p className="mt-5 text-sm text-foreground/60">
-              When you contact us, include your company, roles, candidate volume, locations, and
-              required checks so we can understand your request.
+              When you contact us, include your contact details, company, roles, candidate volume,
+              and required checks so we can understand your request.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
-                href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks required:\nCandidate locations:\nPreferred start date:\n\nThanks,\n")}`}
+                href={`mailto:contact@ichsolutions.in?subject=${encodeURIComponent("Background verification enquiry")}&body=${encodeURIComponent("Hi ICH Solutions,\n\nContact Name:\nPhone number:\nCompany:\nRoles being hired:\nNumber of candidates:\nChecks required:\nPreferred start date:\n\nThanks,\n")}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-3 font-display text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Mail className="size-4" aria-hidden="true" /> Email your request
