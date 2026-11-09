@@ -19,7 +19,11 @@ import {
   Zap,
   UserCheck,
   Sparkles,
+  Menu,
+  X,
+  ChevronDown,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -133,21 +137,29 @@ const PROCESS_STEPS = [
     n: "01",
     title: "Brief & consent",
     desc: "We scope the checks and collect candidate consent.",
+    detail:
+      "Share the roles, volume and checks you need. Each candidate provides written consent for the specific checks before verification begins.",
   },
   {
     n: "02",
     title: "Digital verification",
     desc: "Sources are contacted and records cross-checked online.",
+    detail:
+      "The requested checks are carried out remotely through digital records and source contacts. No field visits are conducted.",
   },
   {
     n: "03",
     title: "Review & flag",
     desc: "Findings are reviewed, discrepancies flagged clearly.",
+    detail:
+      "Source responses are compared with the information provided, and any difference is clearly recorded for your review.",
   },
   {
     n: "04",
     title: "Signed report",
     desc: "A clean, decision-ready report delivered to you.",
+    detail:
+      "You receive a documented report summarizing the checks performed, their source outcomes and any discrepancies found.",
   },
 ];
 
@@ -177,29 +189,61 @@ function IndexPage() {
 }
 
 function SiteNav() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="relative z-10 mx-auto max-w-7xl px-6 pt-6">
-      <nav className="glass flex items-center justify-between rounded-2xl px-5 py-3">
-        <a href="/" className="flex items-center gap-2">
-          <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent font-display text-lg font-bold text-primary-foreground">
-            I
-          </span>
-          <span className="font-display text-lg font-semibold tracking-tight">ICH Solutions</span>
-        </a>
-        <div className="hidden items-center gap-8 text-sm text-foreground/70 md:flex">
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} className="transition-colors hover:text-foreground" href={link.href}>
-              {link.label}
+      <div className="glass rounded-2xl px-5 py-3">
+        <nav aria-label="Main navigation" className="flex items-center justify-between gap-4">
+          <a href="/" className="flex items-center gap-2">
+            <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent font-display text-lg font-bold text-primary-foreground">
+              I
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">ICH Solutions</span>
+          </a>
+          <div className="hidden items-center gap-8 text-sm text-foreground/70 md:flex">
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} className="transition-colors hover:text-foreground" href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <a
+              href="#enquiry"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-foreground"
+            >
+              Start an enquiry
             </a>
-          ))}
-        </div>
-        <a
-          href="#enquiry"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-foreground"
-        >
-          Start an enquiry
-        </a>
-      </nav>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="md:hidden"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X /> : <Menu />}
+            </Button>
+          </div>
+        </nav>
+        {menuOpen && (
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="grid gap-1 border-t border-foreground/10 pt-3 md:hidden">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                className="rounded-lg px-3 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
     </header>
   );
 }
@@ -294,6 +338,8 @@ function Hero() {
 }
 
 function Services() {
+  const [expandedService, setExpandedService] = useState<string | null>(null);
+
   return (
     <section id="services" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
       <div className="mb-10 flex items-end justify-between">
@@ -310,7 +356,7 @@ function Services() {
         {SERVICES.map((s) => {
           const isPrimary = s.tone === "primary";
           return (
-            <div
+            <article
               key={s.n}
               className={`glass group relative flex flex-col overflow-hidden rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
                 isPrimary ? "ring-1 ring-primary/35" : "ring-1 ring-accent/55"
@@ -373,7 +419,24 @@ function Services() {
                   ))}
                 </ul>
               </div>
-            </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className={`relative mt-3 w-fit justify-start px-2 ${isPrimary ? "text-primary" : "text-accent"}`}
+                aria-expanded={expandedService === s.n}
+                aria-controls={`service-details-${s.n}`}
+                onClick={() => setExpandedService((current) => current === s.n ? null : s.n)}
+              >
+                {expandedService === s.n ? "Hide details" : "How this check works"}
+                <ChevronDown className={`transition-transform ${expandedService === s.n ? "rotate-180" : ""}`} />
+              </Button>
+              {expandedService === s.n && (
+                <div id={`service-details-${s.n}`} className="relative mt-1 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/70">
+                  {s.desc}
+                </div>
+              )}
+            </article>
           );
         })}
       </div>
@@ -485,18 +548,37 @@ function WhySpecialist() {
 }
 
 function Process() {
+  const [activeStep, setActiveStep] = useState("01");
+  const selectedStep = PROCESS_STEPS.find((step) => step.n === activeStep);
+
   return (
     <section id="process" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
       <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">How it works</h2>
       <div className="mt-10 grid gap-4 md:grid-cols-4">
         {PROCESS_STEPS.map((step) => (
-          <div key={step.n} className="glass rounded-2xl p-6">
-            <div className="font-display text-sm font-semibold text-primary">Step {step.n}</div>
-            <h3 className="mt-3 font-display text-lg font-semibold">{step.title}</h3>
-            <p className="mt-2 text-sm text-foreground/55">{step.desc}</p>
-          </div>
+          <Button
+            key={step.n}
+            type="button"
+            variant="ghost"
+            aria-pressed={activeStep === step.n}
+            onClick={() => setActiveStep(step.n)}
+            className={`glass h-auto min-h-36 w-full flex-col items-start whitespace-normal rounded-2xl p-6 text-left transition ${activeStep === step.n ? "ring-2 ring-primary/70" : "hover:ring-1 hover:ring-foreground/25"}`}
+          >
+            <span className="font-display text-sm font-semibold text-primary">Step {step.n}</span>
+            <span className="mt-3 font-display text-lg font-semibold">{step.title}</span>
+            <span className="mt-2 text-sm font-normal text-foreground/55">{step.desc}</span>
+          </Button>
         ))}
       </div>
+      {selectedStep && (
+        <div aria-live="polite" className="mt-5 flex items-start gap-3 border-l-2 border-primary/60 py-2 pl-4">
+          <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <div>
+            <h3 className="font-display font-semibold">{selectedStep.title}</h3>
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-foreground/65">{selectedStep.detail}</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -545,6 +627,11 @@ function Advisor() {
     recommended: { check: string; reason: string }[];
     summary: string;
   } | null>(null);
+  const exampleBriefs = [
+    "We're hiring 8 software engineers in Chennai and Bengaluru. We need to confirm their employment and education history.",
+    "We're hiring 12 customer support associates across Tamil Nadu and need identity and address checks alongside employment verification.",
+    "We're bringing on 20 graduate operations trainees in Chennai. Which checks would help us review education and references?",
+  ];
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
@@ -578,6 +665,30 @@ function Advisor() {
           Describe the roles you're hiring for, how many candidates and where they're based. We'll
           recommend relevant remote checks and draft your enquiry.
         </p>
+        <div className="mt-5">
+          <p className="mb-2 text-xs font-semibold uppercase text-foreground/55">Example hiring briefs</p>
+          <div className="flex flex-wrap gap-2">
+            {exampleBriefs.map((brief, index) => (
+              <Button
+                key={brief}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-auto whitespace-normal rounded-full px-3 py-2 text-left text-xs leading-relaxed"
+                onClick={() => {
+                  setDescription(brief);
+                  setError(null);
+                  setResult(null);
+                }}
+              >
+                Example {index + 1}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-foreground/60">
+            {exampleBriefs.find((brief) => brief === description) ?? "Choose a sample brief or describe your own hiring needs."}
+          </p>
+        </div>
         <form onSubmit={run} className="mt-6 space-y-3">
           <label htmlFor="advisor-desc" className="sr-only">
             Describe your hiring and verification needs
