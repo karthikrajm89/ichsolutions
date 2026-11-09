@@ -8,3 +8,8 @@
 - [x] Enquiry confirmation shows summary of selected services
 - [x] Inline validation on required enquiry fields; preserve selections on correction
 - [x] Verify with Playwright (form errors, confirmation summary, mobile cards)
+- [ ] Add accessible mobile navigation
+- [ ] Make service cards expandable for more context
+- [ ] Make process stages selectable with explanatory details
+- [ ] Add tap-to-fill example briefs to the AI advisor
+- [ ] Verify the interactions on desktop and narrow mobile widths
