@@ -451,37 +451,54 @@ function Services() {
 
 function WhySpecialist() {
   return (
-    <section id="why" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
-      <div className="grid items-center gap-10 lg:grid-cols-2">
-        <div className="glass rounded-3xl p-8">
-          <span className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-            Why a specialist
+    <section id="why" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-24">
+      <div className="grid items-stretch gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+        <div className="glass relative overflow-hidden rounded-3xl p-7 sm:p-10 lg:p-12">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-accent" />
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <ShieldCheck className="size-4" /> Why a specialist
           </span>
-          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight md:text-4xl">
+          <h2 className="mt-5 max-w-2xl font-display text-4xl font-bold leading-tight tracking-tight md:text-5xl">
             Deep BGV expertise. Built for 100% compliance.
           </h2>
-          <p className="mt-4 text-foreground/60">
-            This isn't a side service. ICH Solutions is a specialist practice built entirely on
-            background verification — shaped by hands-on experience training verification teams.
-            Every check is compliant, quality-reviewed, delivered fast, and handled with the trust
-            and reliability your hiring decisions deserve.
+          <p className="mt-6 text-base leading-relaxed text-foreground/75 sm:text-lg">
+            Background verification is the work—not an add-on. ICH Solutions is a specialist practice shaped by experience training teams across BGV, customer service and e-commerce. That training-led perspective brings structure to each case: a clearly scoped brief, consistent verification steps, careful review and findings explained in plain language.
           </p>
-          <ul className="mt-6 space-y-3 text-sm text-foreground/70">
-            <li className="flex gap-3">
-              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
-              Single-point accountability for every report
-            </li>
-            <li className="flex gap-3">
-              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
-              Consent-first, privacy-aware methodology
-            </li>
-            <li className="flex gap-3">
-              <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
-              Direct specialist access, no hand-offs
-            </li>
-          </ul>
+          <p className="mt-4 text-base leading-relaxed text-foreground/65">
+            From employment and education records to identity, address, references and online criminal-record checks, the work is handled remotely with candidate consent and a documented trail. No field visits, no unclear hand-offs—just a direct line to the specialist responsible for your checks.
+          </p>
+          <div className="mt-8 grid gap-5 border-t border-foreground/10 pt-7 sm:grid-cols-2">
+            {[
+              {
+                title: "One point of accountability",
+                detail: "Your brief, source follow-ups and final report stay with one specialist from start to finish.",
+              },
+              {
+                title: "A consistent method",
+                detail: "Each check follows a clear scope, source review and findings process rather than assumptions.",
+              },
+              {
+                title: "Remote by design",
+                detail: "All offered checks are handled digitally; ICH Solutions does not conduct field or doorstep visits.",
+              },
+              {
+                title: "Consent before contact",
+                detail: "Written candidate consent for the requested checks comes before verification begins.",
+              },
+            ].map(({ title, detail }) => (
+              <div key={title} className="flex gap-3">
+                <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                  <Check className="size-3.5" />
+                </span>
+                <div>
+                  <h3 className="font-display text-base font-semibold">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/60">{detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="space-y-4">
+        <div className="flex flex-col justify-center gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               {
