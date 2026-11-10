@@ -229,20 +229,23 @@ function SiteNav() {
             </Button>
           </div>
         </nav>
-        {menuOpen && (
-          <nav id="mobile-navigation" aria-label="Mobile navigation" className="grid gap-1 border-t border-foreground/10 pt-3 md:hidden">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                className="rounded-lg px-3 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        )}
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          hidden={!menuOpen}
+          className="grid gap-1 border-t border-foreground/10 pt-3 md:hidden"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              className="rounded-lg px-3 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              href={link.href}
+              onClick={() => setMenuOpen(false)}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </header>
   );
@@ -431,11 +434,13 @@ function Services() {
                 {expandedService === s.n ? "Hide details" : "How this check works"}
                 <ChevronDown className={`transition-transform ${expandedService === s.n ? "rotate-180" : ""}`} />
               </Button>
-              {expandedService === s.n && (
-                <div id={`service-details-${s.n}`} className="relative mt-1 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/70">
-                  {s.desc}
-                </div>
-              )}
+              <div
+                id={`service-details-${s.n}`}
+                hidden={expandedService !== s.n}
+                className="relative mt-1 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/70"
+              >
+                {s.desc}
+              </div>
             </article>
           );
         })}
@@ -562,7 +567,7 @@ function Process() {
             variant="ghost"
             aria-pressed={activeStep === step.n}
             onClick={() => setActiveStep(step.n)}
-            className={`glass h-auto min-h-36 w-full flex-col items-start whitespace-normal rounded-2xl p-6 text-left transition ${activeStep === step.n ? "ring-2 ring-primary/70" : "hover:ring-1 hover:ring-foreground/25"}`}
+            className={`glass h-auto min-h-36 w-full flex-col items-start whitespace-normal rounded-2xl bg-transparent p-6 text-left transition hover:bg-foreground/5 ${activeStep === step.n ? "bg-primary/10 ring-2 ring-primary/70" : "hover:ring-1 hover:ring-foreground/25"}`}
           >
             <span className="font-display text-sm font-semibold text-primary">Step {step.n}</span>
             <span className="mt-3 font-display text-lg font-semibold">{step.title}</span>
