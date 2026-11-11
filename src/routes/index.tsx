@@ -452,7 +452,7 @@ function Services() {
 function WhySpecialist() {
   return (
     <section id="why" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-24">
-      <div className="grid items-stretch gap-8 md:grid-cols-[1.05fr_0.95fr] md:gap-8 lg:gap-10">
+      <div className="grid items-stretch gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         <div className="glass relative h-full overflow-hidden rounded-3xl p-7 sm:p-10 lg:p-12">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-accent" />
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
@@ -498,40 +498,40 @@ function WhySpecialist() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-4 md:h-full md:grid md:grid-rows-[minmax(0,1fr)_auto]">
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-rows-2">
+        <div className="flex flex-col justify-center gap-4 lg:h-full lg:grid lg:grid-rows-[minmax(0,1fr)_auto]">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-rows-2">
             {[
               {
                 k: "Compliance",
                 v: "100%",
                 icon: ShieldCheck,
-                desc: "Every check runs on a documented, auditable trail.",
+                desc: "A clear record of what was requested, checked and reported.",
                 proof:
-                  "Each case gets its own reference ID, and every source contact is logged with date, method and outcome — ready to be shown in the final report.",
+                  "Each case gets its own reference ID. The file records the agreed check scope, candidate consent, source contacted, date and method of contact, response received and final outcome. That creates a traceable path from the original brief to the report—not just a result without context.",
               },
               {
                 k: "Quality",
                 v: "Zero-gap",
                 icon: BadgeCheck,
-                desc: "Findings are cross-checked, never assumed.",
+                desc: "Source responses are compared with the details provided.",
                 proof:
-                  "If a stated tenure or degree doesn't match the source record, the report flags the exact discrepancy and what the source confirmed instead.",
+                  "If a stated tenure or degree differs from the source record, the report identifies the detail that differs and what the source confirmed. Unclear or unavailable information is kept distinct from a confirmed discrepancy, so your team can review the finding with its context.",
               },
               {
                 k: "Speed",
                 v: "Fast TAT",
                 icon: Zap,
-                desc: "Fully digital, so nothing waits on logistics.",
+                desc: "Remote coordination keeps each check moving without field-visit scheduling.",
                 proof:
-                  "Checks are initiated the same day the brief and consent arrive — employers, universities and databases are contacted immediately.",
+                  "Once the brief and written consent are in place, checks can be initiated the same day. Source follow-ups happen digitally, and progress depends on how quickly employers, institutions and record sources respond—without adding travel or doorstep-visit delays.",
               },
               {
                 k: "Trust",
                 v: "Consent-first",
                 icon: UserCheck,
-                desc: "Candidates stay informed throughout.",
+                desc: "The requested checks are clear to the candidate before work begins.",
                 proof:
-                  "Every candidate signs a written consent form listing the exact checks before verification begins — no surprises for them or for you.",
+                  "Written consent lists the specific checks before verification begins. Candidate information is used in the context of those checks, and any differences found are reported factually for your review—supporting a transparent process for both the candidate and hiring team.",
               },
             ].map(({ k, v, icon: Icon, desc, proof }) => (
               <div key={k} className="glass rounded-2xl p-5">
@@ -547,7 +547,7 @@ function WhySpecialist() {
                   </div>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-foreground/60">{desc}</p>
-                <p className="mt-2 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/75">
+                <p className="mt-3 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/75">
                   {proof}
                 </p>
               </div>
@@ -556,11 +556,17 @@ function WhySpecialist() {
           <div className="grid grid-cols-2 gap-4">
             <div className="glass rounded-2xl p-6">
               <div className="font-display text-3xl font-bold text-accent">100%</div>
-              <div className="mt-1 text-sm text-foreground/55">remote &amp; digital</div>
+              <div className="mt-1 text-sm font-semibold text-foreground/75">Remote &amp; digital</div>
+              <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+                Checks are coordinated online through digital records and source contacts. No physical field or doorstep visits.
+              </p>
             </div>
             <div className="glass rounded-2xl p-6">
               <div className="font-display text-3xl font-bold text-accent">Chennai</div>
-              <div className="mt-1 text-sm text-foreground/55">based, nationwide reach</div>
+              <div className="mt-1 text-sm font-semibold text-foreground/75">Based, nationwide reach</div>
+              <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+                A Chennai-based specialist practice coordinating digital verification for hiring teams across India.
+              </p>
             </div>
           </div>
         </div>
