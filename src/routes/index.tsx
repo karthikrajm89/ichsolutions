@@ -452,8 +452,8 @@ function Services() {
 function WhySpecialist() {
   return (
     <section id="why" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:py-24">
-      <div className="grid items-stretch gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-        <div className="glass relative overflow-hidden rounded-3xl p-7 sm:p-10 lg:p-12">
+      <div className="grid items-stretch gap-8 md:grid-cols-[1.05fr_0.95fr] md:gap-8 lg:gap-10">
+        <div className="glass relative h-full overflow-hidden rounded-3xl p-7 sm:p-10 lg:p-12">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-accent" />
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
             <ShieldCheck className="size-4" /> Why a specialist
@@ -498,8 +498,8 @@ function WhySpecialist() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col justify-center gap-4 md:h-full md:grid md:grid-rows-[minmax(0,1fr)_auto]">
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-rows-2">
             {[
               {
                 k: "Compliance",
