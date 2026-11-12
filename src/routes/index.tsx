@@ -497,6 +497,34 @@ function WhySpecialist() {
               </div>
             ))}
           </div>
+          <div className="mt-8 border-t border-foreground/10 pt-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="font-display text-xl font-semibold">Six checks, handled remotely</h3>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                Verification scope
+              </span>
+            </div>
+            <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              {[
+                { title: "Employment", icon: Briefcase, detail: "Role and employment dates checked with the source employer." },
+                { title: "Education", icon: GraduationCap, detail: "Qualification and institution details checked with the issuer." },
+                { title: "References", icon: MessagesSquare, detail: "Work-related feedback gathered from a stated reference." },
+                { title: "Identity", icon: Fingerprint, detail: "ID details and consistency reviewed digitally." },
+                { title: "Address", icon: Home, detail: "Address details reviewed through digital records; no field visit." },
+                { title: "Criminal record", icon: Gavel, detail: "Online court-record checks, with written candidate consent." },
+              ].map(({ title, icon: Icon, detail }) => (
+                <div key={title} className="flex gap-3">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="font-display text-sm font-semibold">{title}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-foreground/60">{detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
         <div className="flex flex-col justify-center gap-4 lg:h-full lg:grid lg:grid-rows-[minmax(0,1fr)_auto]">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-rows-2">
