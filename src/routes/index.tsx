@@ -508,6 +508,7 @@ function WhySpecialist() {
                 desc: "A clear record of what was requested, checked and reported.",
                 proof:
                   "Each case gets its own reference ID. The file records the agreed check scope, candidate consent, source contacted, date and method of contact, response received and final outcome. That creates a traceable path from the original brief to the report—not just a result without context.",
+                details: ["Case reference, scope and consent", "Source, contact date and response", "Outcome linked to the original request"],
               },
               {
                 k: "Quality",
@@ -516,6 +517,7 @@ function WhySpecialist() {
                 desc: "Source responses are compared with the details provided.",
                 proof:
                   "If a stated tenure or degree differs from the source record, the report identifies the detail that differs and what the source confirmed. Unclear or unavailable information is kept distinct from a confirmed discrepancy, so your team can review the finding with its context.",
+                details: ["Employment dates checked against source", "Education details checked with issuer", "Unclear results kept distinct from mismatches"],
               },
               {
                 k: "Speed",
@@ -524,6 +526,7 @@ function WhySpecialist() {
                 desc: "Remote coordination keeps each check moving without field-visit scheduling.",
                 proof:
                   "Once the brief and written consent are in place, checks can be initiated the same day. Source follow-ups happen digitally, and progress depends on how quickly employers, institutions and record sources respond—without adding travel or doorstep-visit delays.",
+                details: ["Digital source follow-ups", "No travel or doorstep-visit scheduling", "Timing depends on source response"],
               },
               {
                 k: "Trust",
@@ -532,8 +535,9 @@ function WhySpecialist() {
                 desc: "The requested checks are clear to the candidate before work begins.",
                 proof:
                   "Written consent lists the specific checks before verification begins. Candidate information is used in the context of those checks, and any differences found are reported factually for your review—supporting a transparent process for both the candidate and hiring team.",
+                details: ["Specific checks named in advance", "Written consent before verification", "Findings shared factually for review"],
               },
-            ].map(({ k, v, icon: Icon, desc, proof }) => (
+            ].map(({ k, v, icon: Icon, desc, proof, details }) => (
               <div key={k} className="glass rounded-2xl p-5">
                 <div className="flex items-center gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
@@ -550,6 +554,14 @@ function WhySpecialist() {
                 <p className="mt-3 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/75">
                   {proof}
                 </p>
+                <ul className="mt-4 grid gap-2 border-t border-foreground/10 pt-4">
+                  {details.map((detail) => (
+                    <li key={detail} className="flex items-start gap-2 text-sm leading-relaxed text-foreground/65">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>{detail}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
