@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import ichSolutionsLogo from "@/assets/ich-solutions-logo.png.asset.json";
 import { recommendChecks } from "@/lib/advisor.functions";
 import {
   Mail,
@@ -198,10 +199,13 @@ function SiteNav() {
       <div className="glass rounded-2xl px-5 py-3">
         <nav aria-label="Main navigation" className="flex items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent font-display text-lg font-bold text-primary-foreground">
-              I
-            </span>
-            <span className="font-display text-lg font-semibold tracking-tight">ICH Solutions</span>
+            <img
+              src={ichSolutionsLogo.url}
+              alt="ICH Solutions logo"
+              width={96}
+              height={96}
+              className="size-16 shrink-0 rounded-lg object-contain sm:size-24"
+            />
           </a>
           <div className="hidden items-center gap-8 text-sm text-foreground/70 md:flex">
             {NAV_LINKS.map((link) => (
