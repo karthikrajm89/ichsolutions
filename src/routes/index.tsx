@@ -43,8 +43,10 @@ export const Route = createFileRoute("/")({
         content:
           "Six digital checks, one clear report. A solo BGV specialist practice in Chennai serving HR teams and hiring managers across India.",
       },
+      { property: "og:image", content: "https://www.ichsolutions.in/og-image.png" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://www.ichsolutions.in/og-image.png" },
     ],
   }),
   component: IndexPage,
