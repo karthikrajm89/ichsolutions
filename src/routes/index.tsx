@@ -890,6 +890,62 @@ function Enquiry() {
                 <span className="text-foreground/75">Chennai, Tamil Nadu, India</span>
               </div>
             </div>
+
+            <div className="mt-8 border-t border-foreground/10 pt-6">
+              <h3 className="font-display text-xl font-semibold">What each check verifies</h3>
+              <p className="mt-2 text-sm text-foreground/60">
+                Six focused checks, matched to the role and handled remotely.
+              </p>
+              <ul className="mt-5 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                {[
+                  {
+                    icon: Briefcase,
+                    title: "Employment",
+                    detail: "Employer sources confirm role, dates and tenure.",
+                  },
+                  {
+                    icon: GraduationCap,
+                    title: "Education",
+                    detail: "Qualifications and institutions checked against issuing records.",
+                  },
+                  {
+                    icon: MessagesSquare,
+                    title: "References",
+                    detail: "Structured conversations confirm work relationships and feedback.",
+                  },
+                  {
+                    icon: Fingerprint,
+                    title: "Identity",
+                    detail: "Government ID authenticity and document details are reviewed.",
+                  },
+                  {
+                    icon: Home,
+                    title: "Address",
+                    detail: "Digital address records are checked without a doorstep visit.",
+                  },
+                  {
+                    icon: Gavel,
+                    title: "Criminal record",
+                    detail: "Online court records only, reviewed remotely.",
+                  },
+                ].map(({ icon: Icon, title, detail }) => (
+                  <li key={title} className="flex items-start gap-3">
+                    <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold">{title}</span>
+                      <span className="mt-1 block text-xs leading-relaxed text-foreground/55">
+                        {detail}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 border-l-2 border-primary/50 pl-3 text-xs leading-relaxed text-foreground/60">
+                Written candidate consent is required before checks begin. No field visits are conducted.
+              </p>
+            </div>
           </div>
 
           <div>
