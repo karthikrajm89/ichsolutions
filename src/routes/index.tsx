@@ -71,6 +71,11 @@ const SERVICES = [
       "Employment dates and tenure",
       "Reason for leaving and rehire eligibility",
     ],
+    preparation: [
+      "Candidate’s full name and employer name",
+      "Role, employment dates and employee ID if available",
+      "HR or payroll contact details, if known",
+    ],
     tone: "primary" as const,
   },
   {
@@ -82,6 +87,11 @@ const SERVICES = [
       "Degree, diploma or certification earned",
       "Institution, roll number and year of passing",
       "Authenticity of marksheets and certificates",
+    ],
+    preparation: [
+      "Candidate’s name as recorded by the institution",
+      "Institution, qualification, year and roll or enrolment number if available",
+      "Certificate or marksheet copy, if needed for the agreed check",
     ],
     tone: "accent" as const,
   },
@@ -95,6 +105,11 @@ const SERVICES = [
       "Performance, strengths and work ethic",
       "Reference identity and independence",
     ],
+    preparation: [
+      "Reference’s name, role, organization and contact details",
+      "Candidate’s relationship to the reference and employment period",
+      "Written candidate consent before the reference is contacted",
+    ],
     tone: "primary" as const,
   },
   {
@@ -106,6 +121,11 @@ const SERVICES = [
       "Government ID authenticity (Aadhaar, PAN, passport)",
       "Name and date-of-birth consistency across documents",
       "Signs of tampering, forgery or identity mismatch",
+    ],
+    preparation: [
+      "Candidate’s full name and date of birth",
+      "Government ID type and relevant details, as agreed for the check",
+      "A clear document copy only if needed for the agreed check",
     ],
     tone: "accent" as const,
   },
@@ -119,6 +139,11 @@ const SERVICES = [
       "Permanent address on official records",
       "Consistency with documents provided",
     ],
+    preparation: [
+      "Complete current and/or permanent address in scope",
+      "Dates the candidate lived there, if relevant",
+      "Digital supporting address record if available; no doorstep visit",
+    ],
     tone: "primary" as const,
   },
   {
@@ -130,6 +155,11 @@ const SERVICES = [
       "Litigation history in court records",
       "Judgments and pending cases, if any",
       "Clear or adverse findings, clearly marked",
+    ],
+    preparation: [
+      "Candidate’s full legal name and identifying details needed to distinguish records",
+      "Relevant locations or court scope, if available and agreed",
+      "Written consent naming the criminal-record check before work begins",
     ],
     tone: "accent" as const,
   },
@@ -437,20 +467,61 @@ function Services() {
                 aria-controls={`service-details-${s.n}`}
                 onClick={() => setExpandedService((current) => current === s.n ? null : s.n)}
               >
-                {expandedService === s.n ? "Hide details" : "How this check works"}
+                {expandedService === s.n ? "Hide preparation details" : "What to prepare"}
                 <ChevronDown className={`transition-transform ${expandedService === s.n ? "rotate-180" : ""}`} />
               </Button>
               <div
                 id={`service-details-${s.n}`}
                 hidden={expandedService !== s.n}
-                className="relative mt-1 border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/70"
+                className="relative mt-1 border-l-2 border-primary/40 pl-3"
               >
-                {s.desc}
+                <h4 className="text-xs font-semibold uppercase text-foreground/70">Helpful to prepare</h4>
+                <ul className="mt-2 space-y-1.5">
+                  {s.preparation.map((item) => (
+                    <li key={item} className="flex gap-2 text-sm leading-relaxed text-foreground/70">
+                      <Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </article>
           );
         })}
       </div>
+      <section aria-labelledby="consent-guide-title" className="glass mt-8 rounded-2xl p-5 sm:p-7">
+        <div className="flex items-start gap-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+            <ShieldCheck className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 id="consent-guide-title" className="font-display text-xl font-semibold sm:text-2xl">
+              Consent comes before verification
+            </h3>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground/65">
+              Tell each candidate which checks are requested. Obtain their written consent naming those checks, then share it with only the information needed for the agreed scope. Verification starts after consent is received; any added check needs to be agreed and covered by written consent first.
+            </p>
+          </div>
+        </div>
+        <div className="mt-6 grid gap-4 border-t border-foreground/10 pt-5 sm:grid-cols-3">
+          {[
+            { step: "01", title: "Agree the scope", detail: "Choose the checks relevant to the role and confirm them with the candidate." },
+            { step: "02", title: "Get written consent", detail: "The candidate’s written consent should identify the checks requested." },
+            { step: "03", title: "Share and begin", detail: "Provide the consent and necessary details before work starts. No field visits are conducted." },
+          ].map(({ step, title, detail }) => (
+            <div key={step} className="flex gap-3">
+              <span className="font-display text-sm font-bold text-primary">{step}</span>
+              <div>
+                <h4 className="text-sm font-semibold">{title}</h4>
+                <p className="mt-1 text-sm leading-relaxed text-foreground/60">{detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-5 border-t border-foreground/10 pt-4 text-xs leading-relaxed text-foreground/55">
+          The preparation lists are a starting point, not a document demand. Exact details depend on the selected check and available source; confirm the scope with ICH Solutions before sharing candidate records.
+        </p>
+      </section>
     </section>
   );
 }

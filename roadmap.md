@@ -13,3 +13,5 @@
 - [x] Make process stages selectable with explanatory details
 - [x] Add tap-to-fill example briefs to the AI advisor
 - [x] Verify the interactions on desktop and narrow mobile widths
+- [x] Add a six-check preparation guide and explain written consent before verification
+- [x] Verify the guide and consent details on desktop and mobile
