@@ -15,3 +15,4 @@
 - [x] Verify the interactions on desktop and narrow mobile widths
 - [x] Add a six-check preparation guide and explain written consent before verification
 - [x] Verify the guide and consent details on desktop and mobile
+- [x] Fix the logo display based on the newly uploaded screenshot

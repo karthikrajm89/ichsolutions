@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import ichSolutionsLogo from "@/assets/ich-solutions-logo.png.asset.json";
 import { recommendChecks } from "@/lib/advisor.functions";
 import {
   Mail,
@@ -230,7 +229,7 @@ function SiteNav() {
         <nav aria-label="Main navigation" className="flex items-center justify-between gap-4">
           <a href="/" className="flex items-center gap-2">
             <img
-              src={ichSolutionsLogo.url}
+              src="/og-image.png"
               alt="ICH Solutions logo"
               width={96}
               height={96}
