@@ -6,6 +6,7 @@ import {
   Mail,
   Phone,
   MapPin,
+  Linkedin,
   Loader2,
   Check,
   Briefcase,
@@ -959,6 +960,34 @@ function Enquiry() {
                 </span>
                 <span className="text-foreground/75">Chennai, Tamil Nadu, India</span>
               </div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
+                  <Linkedin className="size-4" aria-hidden="true" />
+                </span>
+                <a
+                  href="https://www.linkedin.com/company/ich-solutions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ICH Solutions on LinkedIn"
+                  className="inline-flex min-h-9 items-center rounded text-foreground/75 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  ICH Solutions on LinkedIn
+                </a>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary">
+                  <Linkedin className="size-4" aria-hidden="true" />
+                </span>
+                <a
+                  href="https://www.linkedin.com/in/karthik-raj-ichsolutions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Karthik Raj on LinkedIn"
+                  className="inline-flex min-h-9 items-center rounded text-foreground/75 underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Connect with Karthik Raj, Founder
+                </a>
+              </div>
             </div>
 
             <div className="mt-8 border-t border-foreground/10 pt-6">
@@ -1071,7 +1100,18 @@ function SiteFooter() {
   return (
     <footer className="relative z-10 mx-auto max-w-7xl px-6 py-10 text-sm text-foreground/40">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <span className="font-display font-semibold text-foreground/70">ICH Solutions</span>
+        <div className="flex items-center gap-2">
+          <span className="font-display font-semibold text-foreground/70">ICH Solutions</span>
+          <a
+            href="https://www.linkedin.com/company/ich-solutions"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ICH Solutions on LinkedIn"
+            className="grid size-8 place-items-center rounded-lg bg-primary/15 text-primary transition-colors hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Linkedin className="size-4" aria-hidden="true" />
+          </a>
+        </div>
         <span>
           © {new Date().getFullYear()} ICH Solutions · Chennai, India · All verifications conducted
           with consent.
