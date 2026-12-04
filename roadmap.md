@@ -16,3 +16,4 @@
 - [x] Add a six-check preparation guide and explain written consent before verification
 - [x] Verify the guide and consent details on desktop and mobile
 - [x] Fix the logo display based on the newly uploaded screenshot
+- [x] Add accessible LinkedIn company and founder links to enquiry contact details and footer
